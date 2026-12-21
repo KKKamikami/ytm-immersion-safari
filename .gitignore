@@ -1,0 +1,8 @@
+node_modules/
+upstream/
+tmp-e2e/
+macos-app/build/
+macos-app/dist/
+macos-app/Resources/AppIcon.icns
+.DS_Store
+*.log
