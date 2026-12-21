@@ -53,9 +53,11 @@ npm test
 
 ### License & Disclaimer
 
-Licensed under the **MIT License** — see [`LICENSE`](./LICENSE).  
-All credit for the core lyrics engine, design, and features goes to **Naikaku** ([naikaku1/YTM_Immersion](https://github.com/naikaku1/YTM_Immersion)).  
-This repository contains source code only (no bundled trademarked icons or prebuilt binaries). YouTube Music is a trademark of Google LLC; this project is unofficial and not affiliated with Google or the original author.
+- **License & Attribution**: Licensed under the **MIT License** — see [`LICENSE`](./LICENSE). All credit for the core lyrics engine, design, and features goes to **Naikaku** ([naikaku1/YTM_Immersion](https://github.com/naikaku1/YTM_Immersion)).
+- **Unofficial & Non-Affiliation**: This is an independent, unofficial open-source port. It is **not** affiliated with, endorsed by, or sponsored by Google LLC, Apple Inc., or the original author.
+- **Trademarks**: YouTube Music is a trademark of Google LLC. Safari, macOS, and Apple Music are trademarks of Apple Inc.
+- **Scope**: This project provides purely client-side visual styling and lyrics display enhancement for your own browser/WebKit session. It does **not** bypass DRM, download copyrighted media, block ads, or circumvent YouTube Music Premium or any access control.
+- **Source-Only & As-Is**: This repository distributes source code and build scripts only (**no** third-party trademarked icons and **no** prebuilt `.app`/`.dmg` binaries) and is provided **"AS IS"** without warranty of any kind under the MIT License.
 
 ---
 
@@ -108,6 +110,8 @@ npm test
 
 ### 授權與免責聲明
 
-本專案採用 **MIT License** 授權，詳見 [`LICENSE`](./LICENSE)。  
-核心功能、歌詞引擎與介面著作權歸原作者 **Naikaku**（[naikaku1/YTM_Immersion](https://github.com/naikaku1/YTM_Immersion)）所有。  
-本公開倉庫僅包含原始碼與建置腳本，不含任何第三方商標圖示或預編譯執行檔；YouTube Music 為 Google LLC 之商標，本專案為非官方開源作品，與 Google 或原作者無任何關聯。
+- **開源授權與致謝**：本專案採用 **MIT License** 授權，詳見 [`LICENSE`](./LICENSE)。核心功能、歌詞引擎與介面著作權歸原作者 **Naikaku**（[naikaku1/YTM_Immersion](https://github.com/naikaku1/YTM_Immersion)）所有。
+- **非官方聲明**：本專案為獨立的非官方開源移植版，與 Google LLC、Apple Inc. 或原專案作者**無任何從屬、背書或贊助關係**。
+- **商標聲明**：YouTube Music 為 Google LLC 之商標；Safari、macOS 與 Apple Music 為 Apple Inc. 之商標。
+- **功能範圍**：本專案僅於使用者本機瀏覽器／WebKit 視窗內提供純前端視覺與歌詞顯示強化，**不具備**下載受著作權保護之音樂、繞過 DRM、攔截廣告或規避 YouTube Music Premium／存取權限等功能。
+- **僅含原始碼與免責**：本公開倉庫僅包含原始碼與建置腳本（**不含**任何第三方商標圖示，亦**不含**預編譯之 `.app`／`.dmg` 執行檔），並依 MIT License 以「現狀（AS IS）」提供，不附帶任何明示或默示保證。
