@@ -1,7 +1,6 @@
 import { injectStyle } from './safari-compat.js';
 
 const FPS_STORAGE_KEY = 'ytm_fluid_bg_fps';
-const UI_MODE_STORAGE_KEY = 'ytm_settings_ui_mode';
 const FPS_MIN = 12;
 const FPS_DEFAULT_MAX = 60;
 const FPS_HARD_MAX = 360;
@@ -12,66 +11,50 @@ const LABELS = {
     fpsTitle: '背景動畫幀率 (FPS)',
     fpsDesc: (cap) => `調整動態流動背景流暢度（已偵測系統上限：${cap} FPS）`,
     fpsMaxTag: '上限',
-    modeLabel: '設定介面風格',
-    modeMod: '魔改精簡',
-    modeAuthor: '原作者版',
     tabVisuals: '外觀與背景',
-    tabLyrics: '歌詞與效果',
-    tabTranslation: '翻譯與來源',
-    tabData: '資料管理',
+    tabLyrics: '歌詞與同步',
+    tabData: '維護與重設',
     secBg: '動態背景與效能',
-    secSource: '歌詞來源優先權',
-    captionMod: '魔改精簡設定',
+    modTitle: 'YTM Immersion',
+    modBadge: 'MOD',
   },
   zh: {
     fpsTitle: '背景动画帧率 (FPS)',
     fpsDesc: (cap) => `调整动态流动背景流畅度（已检测系统上限：${cap} FPS）`,
     fpsMaxTag: '上限',
-    modeLabel: '设置界面风格',
-    modeMod: '魔改精简',
-    modeAuthor: '原作者版',
     tabVisuals: '外观与背景',
-    tabLyrics: '歌词与效果',
-    tabTranslation: '翻译与来源',
-    tabData: '数据管理',
+    tabLyrics: '歌词与同步',
+    tabData: '维护与重置',
     secBg: '动态背景与性能',
-    secSource: '歌词来源优先级',
-    captionMod: '魔改精简设置',
+    modTitle: 'YTM Immersion',
+    modBadge: 'MOD',
   },
   ja: {
     fpsTitle: '背景アニメーション FPS',
     fpsDesc: (cap) => `動的背景の滑らかさを調整（画面上限：${cap} FPS）`,
     fpsMaxTag: '上限',
-    modeLabel: '設定 UI スタイル',
-    modeMod: '簡易版',
-    modeAuthor: 'オリジナル',
     tabVisuals: '外観・背景',
-    tabLyrics: '歌詞・効果',
-    tabTranslation: '翻訳・取得元',
-    tabData: 'データ管理',
+    tabLyrics: '歌詞・同期',
+    tabData: '管理・リセット',
     secBg: '背景とパフォーマンス',
-    secSource: '歌詞ソース優先度',
-    captionMod: '簡易設定モード',
+    modTitle: 'YTM Immersion',
+    modBadge: 'MOD',
   },
   en: {
     fpsTitle: 'Background Animation FPS',
     fpsDesc: (cap) => `Adjust fluid background smoothness (System display cap: ${cap} FPS)`,
     fpsMaxTag: 'Max',
-    modeLabel: 'Settings Style',
-    modeMod: 'Mod Lite',
-    modeAuthor: 'Original',
     tabVisuals: 'Appearance',
-    tabLyrics: 'Lyrics',
-    tabTranslation: 'Translate',
-    tabData: 'Data',
+    tabLyrics: 'Lyrics & Sync',
+    tabData: 'Maintenance',
     secBg: 'Background & Performance',
-    secSource: 'Lyrics Source Priority',
-    captionMod: 'SIMPLIFIED MOD',
+    modTitle: 'YTM Immersion',
+    modBadge: 'MOD',
   },
 };
 
-const MOD_SETTINGS_CSS = `
-/* === YTM-Immersion FPS Control & Simplified Mod UI === */
+const SHARED_FPS_CSS = `
+/* === YTM-Immersion Dynamic System-Cap FPS Control === */
 .ytmi-fps-presets {
   display: flex;
   flex-wrap: wrap;
@@ -81,113 +64,150 @@ const MOD_SETTINGS_CSS = `
 
 .ytmi-fps-presets .ytm-lang-pill {
   flex: 1 1 0;
-  min-width: 60px;
+  min-width: 64px;
   text-align: center;
   padding: 5px 8px;
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+`;
 
-.ytmi-ui-mode-box {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 0 2px;
+const MOD_REDESIGN_CSS = `
+/* === YTM-Immersion Mod Edition — Compact Top-Segmented Glassmorphism Redesign === */
+#ytm-settings-panel.ytmi-mod-redesign {
+  width: min(640px, 92vw) !important;
+  height: min(580px, 86vh) !important;
+  flex-direction: column !important;
+  border-radius: 24px !important;
+  background: rgba(18, 18, 22, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
 
-.ytmi-ui-mode-label {
+/* Convert sidebar container into a sleek top bar with title + 3-tab segmented control */
+#ytm-settings-panel.ytmi-mod-redesign .settings-tabs {
+  width: 100% !important;
+  flex-direction: column !important;
+  background: rgba(255, 255, 255, 0.025) !important;
+  border-right: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  padding: 18px 22px 14px !important;
+  gap: 14px !important;
+}
+
+#ytm-settings-panel.ytmi-mod-redesign .settings-tabs-header {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 0 !important;
+  padding-left: 2px !important;
+  gap: 10px !important;
+}
+
+#ytm-settings-panel.ytmi-mod-redesign .ytmi-mod-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+#ytm-settings-panel.ytmi-mod-redesign .settings-app-name {
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.2px !important;
+  color: #fff !important;
+}
+
+#ytm-settings-panel.ytmi-mod-redesign .ytmi-mod-badge {
   font-size: 10px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.38);
-  text-transform: uppercase;
-  letter-spacing: 0.9px;
-  text-align: center;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 45, 85, 0.18);
+  color: #ff5c7c;
+  border: 1px solid rgba(255, 45, 85, 0.35);
 }
 
-.ytmi-ui-mode-switch {
+#ytm-settings-panel.ytmi-mod-redesign .settings-app-caption,
+#ytm-settings-panel.ytmi-mod-redesign #settings-search,
+#ytm-settings-panel.ytmi-mod-redesign .settings-tabs-footer,
+#ytm-settings-panel.ytmi-mod-redesign .settings-panels-header,
+#ytm-settings-panel.ytmi-mod-redesign .settings-tab-btn[data-tab="bg"],
+#ytm-settings-panel.ytmi-mod-redesign .settings-tab-btn[data-tab="video"],
+#ytm-settings-panel.ytmi-mod-redesign .settings-tab-btn[data-tab="sources"],
+#ytm-settings-panel.ytmi-mod-redesign .settings-tab-btn[data-tab="translation"],
+#ytm-settings-panel.ytmi-mod-redesign .settings-tab-btn[data-tab="integrations"],
+#ytm-settings-panel.ytmi-mod-redesign .ytmi-mod-hidden {
+  display: none !important;
+}
+
+/* Top 3-tab glassmorphic segmented pill bar keeping original SVG icons */
+#ytm-settings-panel.ytmi-mod-redesign .ytmi-mod-tabbar {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  padding: 3px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  padding: 4px;
 }
 
-.ytmi-ui-mode-btn {
-  border: none;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.56);
-  font-size: 11px;
-  font-weight: 700;
-  padding: 6px 6px;
-  border-radius: 7px;
-  cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease;
-  white-space: nowrap;
+#ytm-settings-panel.ytmi-mod-redesign .ytmi-mod-tabbar .settings-tab-btn {
+  justify-content: center !important;
+  padding: 9px 10px !important;
+  border-radius: 10px !important;
+  gap: 8px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: rgba(255, 255, 255, 0.62) !important;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease !important;
 }
 
-.ytmi-ui-mode-btn:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.06);
+#ytm-settings-panel.ytmi-mod-redesign .ytmi-mod-tabbar .settings-tab-btn:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #fff !important;
 }
 
-.ytmi-ui-mode-btn.active {
-  background: var(--acc, #ff2d55);
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(255, 45, 85, 0.32);
+#ytm-settings-panel.ytmi-mod-redesign .ytmi-mod-tabbar .settings-tab-btn.active {
+  background: var(--acc, #ff2d55) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 14px rgba(255, 45, 85, 0.34) !important;
 }
 
-/* Simplified Mod Layout — keeps original glassmorphism, colors & SVG icons */
-#ytm-settings-panel.ytmi-mod-ui {
-  width: min(760px, 92vw);
-  height: min(560px, 86vh);
-}
-
-#ytm-settings-panel.ytmi-mod-ui .settings-tabs {
-  width: 204px;
-  padding: 24px 12px 16px;
-}
-
-#ytm-settings-panel.ytmi-mod-ui #settings-search,
-#ytm-settings-panel.ytmi-mod-ui .settings-links,
-#ytm-settings-panel.ytmi-mod-ui .settings-tab-btn[data-tab="bg"],
-#ytm-settings-panel.ytmi-mod-ui .settings-tab-btn[data-tab="video"],
-#ytm-settings-panel.ytmi-mod-ui .settings-tab-btn[data-tab="sources"],
-#ytm-settings-panel.ytmi-mod-ui .settings-tab-btn[data-tab="integrations"] {
+#ytm-settings-panel.ytmi-mod-redesign .ytmi-mod-tabbar .settings-tab-btn.active::before {
   display: none !important;
 }
 
-#ytm-settings-panel.ytmi-mod-ui .ytmi-mod-hidden {
-  display: none !important;
+#ytm-settings-panel.ytmi-mod-redesign .ytmi-mod-tabbar .settings-tab-btn svg {
+  width: 16px !important;
+  height: 16px !important;
 }
 
-#ytm-settings-panel.ytmi-mod-ui .ytmi-mod-section-title {
+#ytm-settings-panel.ytmi-mod-redesign .settings-panels {
+  flex: 1 !important;
+  min-height: 0 !important;
+}
+
+#ytm-settings-panel.ytmi-mod-redesign .settings-scroll-area {
+  padding: 18px 24px 20px !important;
+}
+
+#ytm-settings-panel.ytmi-mod-redesign .ytmi-mod-section-title {
   margin-top: 18px;
 }
 
-#ytm-settings-panel:not(.ytmi-mod-ui) .ytmi-mod-only {
-  display: none !important;
-}
-
-/* Keep Author-mode 8-tab sidebar comfortably fitted with mode switcher & footer */
-#ytm-settings-panel:not(.ytmi-mod-ui) .settings-tabs {
-  padding: 20px 14px 14px;
-  gap: 2px;
-}
-
-#ytm-settings-panel:not(.ytmi-mod-ui) .settings-tabs-header {
-  margin-bottom: 10px;
-}
-
-#ytm-settings-panel:not(.ytmi-mod-ui) .settings-tab-btn {
-  padding: 8px 14px;
-}
-
-#ytm-settings-panel:not(.ytmi-mod-ui) .settings-tabs-footer {
-  padding-top: 10px;
-  gap: 6px;
+#ytm-settings-panel.ytmi-mod-redesign .ytmi-mod-footer {
+  padding: 10px 22px 13px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.34);
+  letter-spacing: 0.4px;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 `;
 
@@ -245,7 +265,6 @@ function measureDisplayRefreshRate(sampleFrames = 22) {
         return;
       }
       deltas.sort((a, b) => a - b);
-      // Use 35th percentile delta so brief GC stalls don't under-detect high-refresh displays
       const idx = Math.floor(deltas.length * 0.35);
       const refDt = deltas[idx] || deltas[0];
       resolve(snapRefreshRate(1000 / refDt));
@@ -280,15 +299,19 @@ function updateSliderFill(slider) {
 
 export function installSettingsEnhancements({
   chromeShim,
-  defaultUiMode = 'author',
+  edition = 'author',
+  version = '',
   defaultFps = 30,
 } = {}) {
-  injectStyle(MOD_SETTINGS_CSS, 'ytmi-mod-settings-style');
+  const isModEdition = edition === 'mod';
+  injectStyle(
+    isModEdition ? `${SHARED_FPS_CSS}\n${MOD_REDESIGN_CSS}` : SHARED_FPS_CSS,
+    'ytmi-mod-settings-style',
+  );
 
   let detectedMaxFps = FPS_DEFAULT_MAX;
   let useMaxFps = false;
   let currentFps = clampFps(defaultFps, 30, detectedMaxFps);
-  let currentUiMode = defaultUiMode === 'mod' ? 'mod' : 'author';
   let isApplying = false;
   let lastScreenSig = `${globalThis.screen?.width || 0}x${globalThis.screen?.height || 0}`;
 
@@ -352,11 +375,9 @@ export function installSettingsEnhancements({
     if (panel) refreshFpsRowUi(panel);
   };
 
-  // Load persisted FPS & UI mode and detect the real display refresh rate cap
   void (async () => {
-    const [savedFps, savedMode, cap] = await Promise.all([
+    const [savedFps, cap] = await Promise.all([
       storageGet(FPS_STORAGE_KEY),
-      storageGet(UI_MODE_STORAGE_KEY),
       measureDisplayRefreshRate(22),
     ]);
     applyMaxFpsToEngine(cap);
@@ -367,14 +388,10 @@ export function installSettingsEnhancements({
     } else {
       applyFpsToEngine(currentFps);
     }
-    if (savedMode === 'mod' || savedMode === 'author') {
-      currentUiMode = savedMode;
-    }
     const panel = document.getElementById('ytm-settings-panel');
     if (panel) enhancePanel(panel);
   })();
 
-  // Re-detect refresh rate if window moves to another display with different resolution
   globalThis.addEventListener?.('resize', () => {
     const sig = `${globalThis.screen?.width || 0}x${globalThis.screen?.height || 0}`;
     if (sig !== lastScreenSig) {
@@ -382,35 +399,6 @@ export function installSettingsEnhancements({
       void refreshDetectedCap();
     }
   });
-
-  // Keep original parents via comment anchors so switching Mod <-> Author is 100% lossless
-  const movedNodes = new Map();
-
-  const moveWithAnchor = (node, targetParent, beforeNode = null) => {
-    if (!node || !targetParent) return;
-    if (!movedNodes.has(node)) {
-      const anchor = document.createComment('ytmi-mod-anchor');
-      if (node.parentNode) {
-        node.parentNode.insertBefore(anchor, node);
-        movedNodes.set(node, anchor);
-      }
-    }
-    if (beforeNode && beforeNode.parentNode === targetParent) {
-      targetParent.insertBefore(node, beforeNode);
-    } else {
-      targetParent.appendChild(node);
-    }
-  };
-
-  const restoreAllMovedNodes = () => {
-    for (const [node, anchor] of movedNodes.entries()) {
-      if (anchor.parentNode) {
-        anchor.parentNode.insertBefore(node, anchor);
-        anchor.remove();
-      }
-    }
-    movedNodes.clear();
-  };
 
   const formatFpsBadge = (fps, isMax, strings) =>
     isMax ? `${fps} FPS · ${strings.fpsMaxTag}` : `${fps} FPS`;
@@ -529,70 +517,6 @@ export function installSettingsEnhancements({
     return row;
   };
 
-  const ensureModeSwitcher = (panel, strings) => {
-    const footer = panel.querySelector('.settings-tabs-footer');
-    if (!footer) return;
-
-    let box = footer.querySelector('#ytmi-ui-mode-box');
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'ytmi-ui-mode-box';
-      box.className = 'ytmi-ui-mode-box';
-
-      const label = document.createElement('div');
-      label.className = 'ytmi-ui-mode-label';
-      label.dataset.role = 'mode-label';
-
-      const sw = document.createElement('div');
-      sw.className = 'ytmi-ui-mode-switch';
-
-      const btnMod = document.createElement('button');
-      btnMod.type = 'button';
-      btnMod.className = 'ytmi-ui-mode-btn';
-      btnMod.dataset.mode = 'mod';
-
-      const btnAuthor = document.createElement('button');
-      btnAuthor.type = 'button';
-      btnAuthor.className = 'ytmi-ui-mode-btn';
-      btnAuthor.dataset.mode = 'author';
-
-      const onPick = (mode) => {
-        if (currentUiMode === mode) return;
-        currentUiMode = mode;
-        void storageSet(UI_MODE_STORAGE_KEY, mode);
-        applyUiModeLayout(panel);
-      };
-
-      btnMod.addEventListener('click', (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        onPick('mod');
-      });
-      btnAuthor.addEventListener('click', (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        onPick('author');
-      });
-
-      sw.append(btnMod, btnAuthor);
-      box.append(label, sw);
-      footer.insertBefore(box, footer.firstChild);
-    }
-
-    const labelEl = box.querySelector('[data-role="mode-label"]');
-    const btnMod = box.querySelector('[data-mode="mod"]');
-    const btnAuthor = box.querySelector('[data-mode="author"]');
-    if (labelEl) labelEl.textContent = strings.modeLabel;
-    if (btnMod) {
-      btnMod.textContent = strings.modeMod;
-      btnMod.classList.toggle('active', currentUiMode === 'mod');
-    }
-    if (btnAuthor) {
-      btnAuthor.textContent = strings.modeAuthor;
-      btnAuthor.classList.toggle('active', currentUiMode === 'author');
-    }
-  };
-
   const ensureFpsRow = (panel, strings) => {
     const bgCard = panel.querySelector('#panel-bg .settings-group-card')
       || panel.querySelector('#ytmi-mod-bg-slot .settings-group-card');
@@ -612,139 +536,131 @@ export function installSettingsEnhancements({
     }
   };
 
-  const setRowHiddenInMod = (panel, inputId, hidden) => {
+  const hideSettingRow = (panel, inputId) => {
     const el = panel.querySelector(`#${inputId}`);
     const row = el?.closest('.setting-row');
-    if (row) row.classList.toggle('ytmi-mod-hidden', hidden);
+    if (row) row.classList.add('ytmi-mod-hidden');
   };
 
-  const applyUiModeLayout = (panel) => {
-    isApplying = true;
-    try {
-      const lang = getActiveUiLang(panel);
-      const strings = LABELS[lang] || LABELS.en;
+  const applyModRedesign = (panel, strings) => {
+    panel.classList.add('ytmi-mod-redesign');
 
-      restoreAllMovedNodes();
-      panel.querySelectorAll('.ytmi-mod-hidden').forEach((el) => el.classList.remove('ytmi-mod-hidden'));
+    // 1. Redesign top header: brand + MOD badge on left, move native close button to right
+    const tabsHeader = panel.querySelector('.settings-tabs-header');
+    const appName = tabsHeader?.querySelector('.settings-app-name');
+    const closeBtn = panel.querySelector('#ytm-settings-close-btn');
+    if (tabsHeader && appName && !tabsHeader.querySelector('.ytmi-mod-brand')) {
+      const brand = document.createElement('div');
+      brand.className = 'ytmi-mod-brand';
+      appName.textContent = strings.modTitle;
+      const badge = document.createElement('span');
+      badge.className = 'ytmi-mod-badge';
+      badge.textContent = strings.modBadge;
+      brand.append(appName, badge);
+      tabsHeader.insertBefore(brand, tabsHeader.firstChild);
+    }
+    if (tabsHeader && closeBtn && closeBtn.parentNode !== tabsHeader) {
+      tabsHeader.appendChild(closeBtn);
+    }
 
-      ensureFpsRow(panel, strings);
-
-      const isMod = currentUiMode === 'mod';
-      panel.classList.toggle('ytmi-mod-ui', isMod);
-
-      const captionEl = panel.querySelector('.settings-app-caption');
-      if (captionEl) {
-        if (!captionEl.dataset.origText) captionEl.dataset.origText = captionEl.textContent || '';
-        captionEl.textContent = isMod ? strings.captionMod : captionEl.dataset.origText;
+    // 2. Group the 3 kept tabs (visuals, lyrics, data) into a top segmented bar
+    const tabsContainer = panel.querySelector('.settings-tabs');
+    if (tabsContainer && !tabsContainer.querySelector('.ytmi-mod-tabbar')) {
+      const tabbar = document.createElement('div');
+      tabbar.className = 'ytmi-mod-tabbar';
+      const keepOrder = [
+        ['visuals', strings.tabVisuals],
+        ['lyrics', strings.tabLyrics],
+        ['data', strings.tabData],
+      ];
+      for (const [tabKey, labelText] of keepOrder) {
+        const btn = tabsContainer.querySelector(`.settings-tab-btn[data-tab="${tabKey}"]`);
+        if (!btn) continue;
+        const span = btn.querySelector('span');
+        if (span) span.textContent = labelText;
+        tabbar.appendChild(btn);
       }
+      tabsContainer.appendChild(tabbar);
+    }
 
-      const tabLabelMap = {
-        visuals: strings.tabVisuals,
-        lyrics: strings.tabLyrics,
-        translation: strings.tabTranslation,
-        data: strings.tabData,
-      };
-      for (const [tabKey, modText] of Object.entries(tabLabelMap)) {
-        const span = panel.querySelector(`.settings-tab-btn[data-tab="${tabKey}"] span`);
-        if (!span) continue;
-        if (!span.dataset.origText) span.dataset.origText = span.textContent || '';
-        span.textContent = isMod ? modText : span.dataset.origText;
+    // 3. Merge Background + FPS card into Appearance tab (#panel-visuals)
+    const visualsPanel = panel.querySelector('#panel-visuals');
+    const bgCard = panel.querySelector('#panel-bg .settings-group-card');
+    if (visualsPanel && bgCard) {
+      let bgTitle = visualsPanel.querySelector('#ytmi-mod-bg-title');
+      if (!bgTitle) {
+        bgTitle = document.createElement('div');
+        bgTitle.id = 'ytmi-mod-bg-title';
+        bgTitle.className = 'settings-section-title ytmi-mod-section-title';
+        visualsPanel.appendChild(bgTitle);
       }
+      bgTitle.textContent = strings.secBg;
 
-      if (isMod) {
-        // 1. Merge Background + FPS card into Visuals tab
-        const visualsPanel = panel.querySelector('#panel-visuals');
-        const bgCard = panel.querySelector('#panel-bg .settings-group-card');
-        if (visualsPanel && bgCard) {
-          let bgTitle = visualsPanel.querySelector('#ytmi-mod-bg-title');
-          if (!bgTitle) {
-            bgTitle = document.createElement('div');
-            bgTitle.id = 'ytmi-mod-bg-title';
-            bgTitle.className = 'settings-section-title ytmi-mod-only ytmi-mod-section-title';
-            visualsPanel.appendChild(bgTitle);
-          }
-          bgTitle.textContent = strings.secBg;
+      let bgSlot = visualsPanel.querySelector('#ytmi-mod-bg-slot');
+      if (!bgSlot) {
+        bgSlot = document.createElement('div');
+        bgSlot.id = 'ytmi-mod-bg-slot';
+        visualsPanel.appendChild(bgSlot);
+      }
+      if (bgCard.parentNode !== bgSlot) {
+        bgSlot.appendChild(bgCard);
+      }
+    }
 
-          let bgSlot = visualsPanel.querySelector('#ytmi-mod-bg-slot');
-          if (!bgSlot) {
-            bgSlot = document.createElement('div');
-            bgSlot.id = 'ytmi-mod-bg-slot';
-            bgSlot.className = 'ytmi-mod-only';
-            visualsPanel.appendChild(bgSlot);
-          }
-          moveWithAnchor(bgCard, bgSlot);
-        }
+    // Keep only essential Appearance controls
+    hideSettingRow(panel, 'left-align-toggle');
+    hideSettingRow(panel, 'auto-continue-toggle');
 
-        setRowHiddenInMod(panel, 'left-align-toggle', true);
-        setRowHiddenInMod(panel, 'auto-continue-toggle', true);
+    // 4. Streamline Lyrics & Sync tab (#panel-lyrics) + include Movie Mode Lyrics toggle
+    const lyricsFirstCard = panel.querySelector('#panel-lyrics .settings-group-card');
+    const movieLyricsRow = panel.querySelector('#movie-lyrics-toggle')?.closest('.setting-row');
+    if (lyricsFirstCard && movieLyricsRow && movieLyricsRow.parentNode !== lyricsFirstCard) {
+      lyricsFirstCard.appendChild(movieLyricsRow);
+    }
+    hideSettingRow(panel, 'animated-caption-toggle');
+    hideSettingRow(panel, 'meaning-always-toggle');
 
-        // 2. Streamline Lyrics tab + bring in Movie Mode Lyrics toggle
-        const lyricsFirstCard = panel.querySelector('#panel-lyrics .settings-group-card');
-        const movieLyricsRow = panel.querySelector('#movie-lyrics-toggle')?.closest('.setting-row');
-        if (lyricsFirstCard && movieLyricsRow) {
-          moveWithAnchor(movieLyricsRow, lyricsFirstCard);
-        }
-
-        setRowHiddenInMod(panel, 'animated-caption-toggle', true);
-        setRowHiddenInMod(panel, 'meaning-always-toggle', true);
-
-        const lyricsPanel = panel.querySelector('#panel-lyrics');
-        if (lyricsPanel) {
-          const korToggle = lyricsPanel.querySelector('#korean-pronunciation-toggle');
-          const korCard = korToggle?.closest('.settings-group-card');
-          if (korCard) {
-            korCard.classList.add('ytmi-mod-hidden');
-            const prevTitle = korCard.previousElementSibling;
-            if (prevTitle?.classList.contains('settings-section-title')) {
-              prevTitle.classList.add('ytmi-mod-hidden');
-            }
-          }
-        }
-
-        // 3. Streamline Translation tab + bring in Lyrics Source Priority card
-        const transPanel = panel.querySelector('#panel-translation');
-        const sourceCard = panel.querySelector('#lyric-source-group')?.closest('.settings-group-card');
-        if (transPanel) {
-          const advDetails = transPanel.querySelector('#trans-advanced');
-          if (advDetails) advDetails.classList.add('ytmi-mod-hidden');
-
-          if (sourceCard) {
-            let srcTitle = transPanel.querySelector('#ytmi-mod-source-title');
-            if (!srcTitle) {
-              srcTitle = document.createElement('div');
-              srcTitle.id = 'ytmi-mod-source-title';
-              srcTitle.className = 'settings-section-title ytmi-mod-only ytmi-mod-section-title';
-              transPanel.appendChild(srcTitle);
-            }
-            srcTitle.textContent = strings.secSource;
-
-            let srcSlot = transPanel.querySelector('#ytmi-mod-source-slot');
-            if (!srcSlot) {
-              srcSlot = document.createElement('div');
-              srcSlot.id = 'ytmi-mod-source-slot';
-              srcSlot.className = 'ytmi-mod-only';
-              transPanel.appendChild(srcSlot);
-            }
-            moveWithAnchor(sourceCard, srcSlot);
-          }
-        }
-
-        const activeTab = panel.querySelector('.settings-tab-btn.active')?.getAttribute('data-tab');
-        if (activeTab && !['visuals', 'lyrics', 'translation', 'data'].includes(activeTab)) {
-          panel.querySelector('.settings-tab-btn[data-tab="visuals"]')?.click();
+    const lyricsPanel = panel.querySelector('#panel-lyrics');
+    if (lyricsPanel) {
+      const korCard = lyricsPanel.querySelector('#korean-pronunciation-toggle')?.closest('.settings-group-card');
+      if (korCard) {
+        korCard.classList.add('ytmi-mod-hidden');
+        const prevTitle = korCard.previousElementSibling;
+        if (prevTitle?.classList.contains('settings-section-title')) {
+          prevTitle.classList.add('ytmi-mod-hidden');
         }
       }
+    }
 
-      ensureModeSwitcher(panel, strings);
-    } finally {
-      isApplying = false;
+    // 5. Add clean minimal footer showing Mod version (no Discord links, no mode switcher)
+    if (!panel.querySelector('#ytmi-mod-footer')) {
+      const footer = document.createElement('div');
+      footer.id = 'ytmi-mod-footer';
+      footer.className = 'ytmi-mod-footer';
+      footer.textContent = version ? `YTM Immersion Mod · v${version}` : 'YTM Immersion Mod';
+      panel.appendChild(footer);
+    }
+
+    // Ensure active tab is one of the 3 kept tabs
+    const activeTab = panel.querySelector('.settings-tab-btn.active')?.getAttribute('data-tab');
+    if (!activeTab || !['visuals', 'lyrics', 'data'].includes(activeTab)) {
+      panel.querySelector('.settings-tab-btn[data-tab="visuals"]')?.click();
     }
   };
 
   const enhancePanel = (panel) => {
     if (!panel || isApplying) return;
     if (!panel.querySelector('.settings-tabs')) return;
-    applyUiModeLayout(panel);
+    isApplying = true;
+    try {
+      const strings = LABELS[getActiveUiLang(panel)] || LABELS.en;
+      ensureFpsRow(panel, strings);
+      if (isModEdition) {
+        applyModRedesign(panel, strings);
+      }
+    } finally {
+      isApplying = false;
+    }
   };
 
   const attachObserver = () => {
@@ -755,7 +671,6 @@ export function installSettingsEnhancements({
       const panelObs = new MutationObserver(() => {
         if (isApplying) return;
         if (panel.querySelector('.settings-tabs') && !panel.querySelector('#ytmi-fps-row')) {
-          movedNodes.clear();
           enhancePanel(panel);
           void refreshDetectedCap();
         }
@@ -784,6 +699,7 @@ export function installSettingsEnhancements({
   attachObserver();
 
   return {
+    edition: isModEdition ? 'mod' : 'author',
     getFps: () => (useMaxFps ? detectedMaxFps : Math.min(currentFps, detectedMaxFps)),
     getMaxFps: () => detectedMaxFps,
     isMaxFps: () => useMaxFps,
@@ -798,13 +714,6 @@ export function installSettingsEnhancements({
       const panel = document.getElementById('ytm-settings-panel');
       if (panel) refreshFpsRowUi(panel);
       return storageSet(FPS_STORAGE_KEY, useMaxFps ? 'max' : currentFps);
-    },
-    getUiMode: () => currentUiMode,
-    setUiMode: (mode) => {
-      currentUiMode = mode === 'mod' ? 'mod' : 'author';
-      const panel = document.getElementById('ytm-settings-panel');
-      if (panel) enhancePanel(panel);
-      return storageSet(UI_MODE_STORAGE_KEY, currentUiMode);
     },
   };
 }

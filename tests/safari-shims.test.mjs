@@ -171,7 +171,8 @@ test('built YTM-Immersion Safari userscript bundle is complete and MIT compliant
   assert.ok(content.includes('globalThis.__ytmiFluidBg = FluidBg;'), 'Expected global FluidBg hook');
   assert.ok(content.includes('float dither ='), 'Expected GLSL dithering in FluidBg shader');
   assert.ok(content.includes('ctx.drawImage(img, -8, -8, 80, 80);'), 'Expected Skia overscan blur fix');
-  assert.ok(content.includes('"defaultUiMode":"author"'), 'Author build should default to author UI mode');
+  assert.ok(content.includes('"edition":"author"'), 'Author build should be standalone author edition');
+  assert.ok(!content.includes('ytm_settings_ui_mode'), 'Editions should be cleanly separated without internal switcher');
 });
 
 test('built YTM-Immersion Simplified Mod bundle and dynamic system FPS cap are valid', () => {
@@ -196,9 +197,10 @@ test('built YTM-Immersion Simplified Mod bundle and dynamic system FPS cap are v
   const modContent = fs.readFileSync(DIST_MOD_FILE, 'utf8');
   assert.ok(modContent.length > 200_000, 'Built mod userscript appears unexpectedly small');
   assert.ok(modContent.includes('YTM-Immersion Mod'), 'Missing Mod @name header');
-  assert.ok(modContent.includes('"defaultUiMode":"mod"'), 'Mod build should default to mod UI mode');
+  assert.ok(modContent.includes('"edition":"mod"'), 'Mod build should be standalone mod edition');
   assert.ok(modContent.includes('ytm_fluid_bg_fps'), 'Missing FPS storage persistence key');
-  assert.ok(modContent.includes('ytm_settings_ui_mode'), 'Missing UI mode persistence key');
+  assert.ok(modContent.includes('ytmi-mod-redesign'), 'Missing redesigned 3-tab Mod UI');
+  assert.ok(!modContent.includes('ytm_settings_ui_mode'), 'Mod edition should not include internal mode switcher');
   assert.ok(modContent.includes('setMaxFps'), 'Missing dynamic setMaxFps engine hook');
   assert.ok(modContent.includes('@license      MIT'));
   assert.ok(modContent.includes('Copyright (c) 2025 Naikaku'));

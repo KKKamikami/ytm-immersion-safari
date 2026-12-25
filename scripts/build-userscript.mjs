@@ -333,14 +333,13 @@ async function bundleEdition({
   contentScriptsCode,
 }) {
   const isMod = edition === 'mod';
-  const fullVersion = isMod ? `${upstreamVersion}-mod.2` : `${upstreamVersion}-safari.6`;
+  const fullVersion = isMod ? `${upstreamVersion}-mod.3` : `${upstreamVersion}-safari.8`;
 
   const virtualModule = `
 export const META = ${JSON.stringify({
     version: fullVersion,
     upstreamVersion,
     edition,
-    defaultUiMode: isMod ? 'mod' : 'author',
   })};
 export const STYLE_CSS = ${JSON.stringify(styleCss)};
 export const INLINED_ASSETS = ${JSON.stringify(inlinedAssets)};

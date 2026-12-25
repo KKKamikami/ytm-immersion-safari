@@ -48,7 +48,8 @@ import {
     runContentScripts();
     globalThis.__ytmiSettingsEnhancements = installSettingsEnhancements({
       chromeShim,
-      defaultUiMode: META.defaultUiMode || 'author',
+      edition: META.edition || 'author',
+      version: META.version || '',
       defaultFps: 30,
     });
     registerShortcutsAndMenu(chromeShim);

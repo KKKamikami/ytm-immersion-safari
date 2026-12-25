@@ -1,12 +1,12 @@
 export function renderUserscriptHeader(upstreamVersion, edition = 'author') {
   const isMod = edition === 'mod';
-  const version = isMod ? `${upstreamVersion}-mod.2` : `${upstreamVersion}-safari.6`;
+  const version = isMod ? `${upstreamVersion}-mod.3` : `${upstreamVersion}-safari.8`;
   const name = isMod
     ? 'YTM-Immersion Mod (Simplified / Safari & Cross-Platform)'
     : 'YTM-Immersion (Author Style / Safari & Cross-Platform)';
   const description = isMod
-    ? `Simplified Mod edition of naikaku1/YTM_Immersion (v${upstreamVersion}) with streamlined 4-tab settings UI, dynamic system refresh-rate FPS control (12–native Hz), and upgraded dithered fluid background.`
-    : `Author-style edition of naikaku1/YTM_Immersion (v${upstreamVersion}) with full original settings UI, dynamic system refresh-rate FPS control (12–native Hz), and upgraded dithered fluid background.`;
+    ? `Standalone Simplified Mod edition of naikaku1/YTM_Immersion (v${upstreamVersion}) with redesigned 3-tab top-bar settings UI, dynamic system refresh-rate FPS control (12–native Hz), and upgraded dithered fluid background.`
+    : `Standalone Author-style edition of naikaku1/YTM_Immersion (v${upstreamVersion}) with full original 8-tab settings UI, dynamic system refresh-rate FPS control (12–native Hz), and upgraded dithered fluid background.`;
   return `// ==UserScript==
 // @name         ${name}
 // @namespace    https://github.com/naikaku1/YTM_Immersion
