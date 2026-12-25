@@ -3,13 +3,15 @@ import { injectStyle } from './safari-compat.js';
 const FPS_STORAGE_KEY = 'ytm_fluid_bg_fps';
 const UI_MODE_STORAGE_KEY = 'ytm_settings_ui_mode';
 const FPS_MIN = 12;
-const FPS_MAX = 60;
-const FPS_PRESETS = [12, 24, 30, 60];
+const FPS_DEFAULT_MAX = 60;
+const FPS_HARD_MAX = 360;
+const STANDARD_REFRESH_RATES = [60, 75, 90, 100, 120, 144, 165, 180, 200, 240, 300, 360];
 
 const LABELS = {
   'zh-TW': {
     fpsTitle: '背景動畫幀率 (FPS)',
-    fpsDesc: '調整動態流動背景流暢度（12 省電 · 30 平衡 · 60 極致絲滑）',
+    fpsDesc: (cap) => `調整動態流動背景流暢度（已偵測系統上限：${cap} FPS）`,
+    fpsMaxTag: '上限',
     modeLabel: '設定介面風格',
     modeMod: '魔改精簡',
     modeAuthor: '原作者版',
@@ -23,7 +25,8 @@ const LABELS = {
   },
   zh: {
     fpsTitle: '背景动画帧率 (FPS)',
-    fpsDesc: '调整动态流动背景流畅度（12 省电 · 30 平衡 · 60 极致丝滑）',
+    fpsDesc: (cap) => `调整动态流动背景流畅度（已检测系统上限：${cap} FPS）`,
+    fpsMaxTag: '上限',
     modeLabel: '设置界面风格',
     modeMod: '魔改精简',
     modeAuthor: '原作者版',
@@ -37,7 +40,8 @@ const LABELS = {
   },
   ja: {
     fpsTitle: '背景アニメーション FPS',
-    fpsDesc: '動的背景の滑らかさを調整（12 省電力 · 30 標準 · 60 滑らか）',
+    fpsDesc: (cap) => `動的背景の滑らかさを調整（画面上限：${cap} FPS）`,
+    fpsMaxTag: '上限',
     modeLabel: '設定 UI スタイル',
     modeMod: '簡易版',
     modeAuthor: 'オリジナル',
@@ -51,7 +55,8 @@ const LABELS = {
   },
   en: {
     fpsTitle: 'Background Animation FPS',
-    fpsDesc: 'Adjust fluid background smoothness (12 eco · 30 balanced · 60 ultra-smooth)',
+    fpsDesc: (cap) => `Adjust fluid background smoothness (System display cap: ${cap} FPS)`,
+    fpsMaxTag: 'Max',
     modeLabel: 'Settings Style',
     modeMod: 'Mod Lite',
     modeAuthor: 'Original',
@@ -76,11 +81,12 @@ const MOD_SETTINGS_CSS = `
 
 .ytmi-fps-presets .ytm-lang-pill {
   flex: 1 1 0;
-  min-width: 56px;
+  min-width: 60px;
   text-align: center;
   padding: 5px 8px;
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .ytmi-ui-mode-box {
@@ -185,10 +191,67 @@ const MOD_SETTINGS_CSS = `
 }
 `;
 
-export function clampFps(value, fallback = 30) {
+export function snapRefreshRate(rawHz) {
+  if (!Number.isFinite(rawHz) || rawHz <= 0) return FPS_DEFAULT_MAX;
+  const clamped = Math.max(FPS_DEFAULT_MAX, Math.min(FPS_HARD_MAX, rawHz));
+  for (const std of STANDARD_REFRESH_RATES) {
+    if (Math.abs(clamped - std) / std <= 0.08) {
+      return std;
+    }
+  }
+  return Math.round(clamped);
+}
+
+export function clampFps(value, fallback = 30, maxFps = FPS_DEFAULT_MAX) {
+  const cap = Math.max(FPS_DEFAULT_MAX, Math.min(FPS_HARD_MAX, Math.round(Number(maxFps) || FPS_DEFAULT_MAX)));
+  if (value === 'max') return cap;
   const n = Math.round(Number(value));
-  if (!Number.isFinite(n)) return fallback;
-  return Math.max(FPS_MIN, Math.min(FPS_MAX, n));
+  if (!Number.isFinite(n)) return Math.min(fallback, cap);
+  return Math.max(FPS_MIN, Math.min(cap, n));
+}
+
+export function buildFpsPresets(maxFps = FPS_DEFAULT_MAX) {
+  const cap = Math.max(FPS_DEFAULT_MAX, Math.min(FPS_HARD_MAX, Math.round(Number(maxFps) || FPS_DEFAULT_MAX)));
+  if (cap <= 60) {
+    return [12, 24, 30, 60];
+  }
+  return [12, 30, 60, cap];
+}
+
+function measureDisplayRefreshRate(sampleFrames = 22) {
+  return new Promise((resolve) => {
+    if (typeof globalThis.requestAnimationFrame !== 'function') {
+      resolve(FPS_DEFAULT_MAX);
+      return;
+    }
+    const deltas = [];
+    let last = 0;
+    let count = 0;
+    const step = (now) => {
+      if (last > 0) {
+        const dt = now - last;
+        if (dt >= 1.5 && dt <= 50) {
+          deltas.push(dt);
+        }
+      }
+      last = now;
+      count += 1;
+      if (count < sampleFrames) {
+        globalThis.requestAnimationFrame(step);
+        return;
+      }
+      if (deltas.length < 4) {
+        resolve(FPS_DEFAULT_MAX);
+        return;
+      }
+      deltas.sort((a, b) => a - b);
+      // Use 35th percentile delta so brief GC stalls don't under-detect high-refresh displays
+      const idx = Math.floor(deltas.length * 0.35);
+      const refDt = deltas[idx] || deltas[0];
+      resolve(snapRefreshRate(1000 / refDt));
+    };
+    globalThis.requestAnimationFrame(step);
+  });
 }
 
 function resolveLang(uiLangHint) {
@@ -222,9 +285,12 @@ export function installSettingsEnhancements({
 } = {}) {
   injectStyle(MOD_SETTINGS_CSS, 'ytmi-mod-settings-style');
 
-  let currentFps = clampFps(defaultFps, 30);
+  let detectedMaxFps = FPS_DEFAULT_MAX;
+  let useMaxFps = false;
+  let currentFps = clampFps(defaultFps, 30, detectedMaxFps);
   let currentUiMode = defaultUiMode === 'mod' ? 'mod' : 'author';
   let isApplying = false;
+  let lastScreenSig = `${globalThis.screen?.width || 0}x${globalThis.screen?.height || 0}`;
 
   const storageGet = (key) =>
     new Promise((resolve) => {
@@ -244,8 +310,33 @@ export function installSettingsEnhancements({
       }
     });
 
-  const applyFpsToEngine = (fps) => {
-    currentFps = clampFps(fps, 30);
+  const applyMaxFpsToEngine = (cap) => {
+    detectedMaxFps = Math.max(FPS_DEFAULT_MAX, Math.min(FPS_HARD_MAX, Math.round(Number(cap) || FPS_DEFAULT_MAX)));
+    try {
+      if (globalThis.__ytmiFluidBg && typeof globalThis.__ytmiFluidBg.setMaxFps === 'function') {
+        globalThis.__ytmiFluidBg.setMaxFps(detectedMaxFps);
+      }
+    } catch {}
+    if (useMaxFps) {
+      currentFps = detectedMaxFps;
+    } else if (currentFps > detectedMaxFps) {
+      currentFps = detectedMaxFps;
+    }
+  };
+
+  const applyFpsToEngine = (fpsOrMax) => {
+    if (fpsOrMax === 'max' || Number(fpsOrMax) >= detectedMaxFps) {
+      useMaxFps = true;
+      currentFps = detectedMaxFps;
+      try {
+        if (globalThis.__ytmiFluidBg && typeof globalThis.__ytmiFluidBg.setFps === 'function') {
+          globalThis.__ytmiFluidBg.setFps('max');
+        }
+      } catch {}
+      return;
+    }
+    useMaxFps = false;
+    currentFps = clampFps(fpsOrMax, 30, detectedMaxFps);
     try {
       if (globalThis.__ytmiFluidBg && typeof globalThis.__ytmiFluidBg.setFps === 'function') {
         globalThis.__ytmiFluidBg.setFps(currentFps);
@@ -253,13 +344,25 @@ export function installSettingsEnhancements({
     } catch {}
   };
 
-  // Load persisted FPS & UI mode immediately and sync with FluidBg
+  const refreshDetectedCap = async () => {
+    const cap = await measureDisplayRefreshRate(22);
+    applyMaxFpsToEngine(cap);
+    applyFpsToEngine(useMaxFps ? 'max' : currentFps);
+    const panel = document.getElementById('ytm-settings-panel');
+    if (panel) refreshFpsRowUi(panel);
+  };
+
+  // Load persisted FPS & UI mode and detect the real display refresh rate cap
   void (async () => {
-    const [savedFps, savedMode] = await Promise.all([
+    const [savedFps, savedMode, cap] = await Promise.all([
       storageGet(FPS_STORAGE_KEY),
       storageGet(UI_MODE_STORAGE_KEY),
+      measureDisplayRefreshRate(22),
     ]);
-    if (savedFps !== undefined && savedFps !== null) {
+    applyMaxFpsToEngine(cap);
+    if (savedFps === 'max') {
+      applyFpsToEngine('max');
+    } else if (savedFps !== undefined && savedFps !== null) {
       applyFpsToEngine(savedFps);
     } else {
       applyFpsToEngine(currentFps);
@@ -270,6 +373,15 @@ export function installSettingsEnhancements({
     const panel = document.getElementById('ytm-settings-panel');
     if (panel) enhancePanel(panel);
   })();
+
+  // Re-detect refresh rate if window moves to another display with different resolution
+  globalThis.addEventListener?.('resize', () => {
+    const sig = `${globalThis.screen?.width || 0}x${globalThis.screen?.height || 0}`;
+    if (sig !== lastScreenSig) {
+      lastScreenSig = sig;
+      void refreshDetectedCap();
+    }
+  });
 
   // Keep original parents via comment anchors so switching Mod <-> Author is 100% lossless
   const movedNodes = new Map();
@@ -300,6 +412,69 @@ export function installSettingsEnhancements({
     movedNodes.clear();
   };
 
+  const formatFpsBadge = (fps, isMax, strings) =>
+    isMax ? `${fps} FPS · ${strings.fpsMaxTag}` : `${fps} FPS`;
+
+  const syncFpsRowControls = (fpsRow, strings, persist = false) => {
+    if (!fpsRow) return;
+    const desc = fpsRow.querySelector('#ytmi-fps-desc');
+    const badge = fpsRow.querySelector('#ytmi-fps-val');
+    const presetsWrap = fpsRow.querySelector('#ytmi-fps-presets');
+    const slider = fpsRow.querySelector('#ytmi-fps-slider');
+
+    const effective = useMaxFps ? detectedMaxFps : Math.min(currentFps, detectedMaxFps);
+    if (desc) desc.textContent = strings.fpsDesc(detectedMaxFps);
+    if (badge) badge.textContent = formatFpsBadge(effective, useMaxFps, strings);
+    if (slider) {
+      slider.max = String(detectedMaxFps);
+      slider.value = String(effective);
+      updateSliderFill(slider);
+    }
+
+    if (presetsWrap) {
+      const presets = buildFpsPresets(detectedMaxFps);
+      const existingSig = presetsWrap.dataset.presetsSig || '';
+      const nextSig = `${presets.join(',')}|${strings.fpsMaxTag}`;
+      if (existingSig !== nextSig) {
+        presetsWrap.dataset.presetsSig = nextSig;
+        presetsWrap.replaceChildren();
+        for (const preset of presets) {
+          const isMaxBtn = preset === detectedMaxFps;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ytm-lang-pill';
+          btn.dataset.fps = isMaxBtn ? 'max' : String(preset);
+          btn.textContent = isMaxBtn ? `${preset} (${strings.fpsMaxTag})` : `${preset} FPS`;
+          btn.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            applyFpsToEngine(isMaxBtn ? 'max' : preset);
+            const activeStrings = LABELS[getActiveUiLang(document.getElementById('ytm-settings-panel'))] || LABELS.en;
+            syncFpsRowControls(fpsRow, activeStrings, true);
+          });
+          presetsWrap.appendChild(btn);
+        }
+      }
+      presetsWrap.querySelectorAll('.ytm-lang-pill').forEach((btn) => {
+        const active = btn.dataset.fps === 'max'
+          ? useMaxFps
+          : !useMaxFps && Number(btn.dataset.fps) === effective;
+        btn.classList.toggle('active', active);
+      });
+    }
+
+    if (persist) {
+      void storageSet(FPS_STORAGE_KEY, useMaxFps ? 'max' : effective);
+    }
+  };
+
+  const refreshFpsRowUi = (panel) => {
+    const fpsRow = panel?.querySelector('#ytmi-fps-row');
+    if (!fpsRow) return;
+    const strings = LABELS[getActiveUiLang(panel)] || LABELS.en;
+    syncFpsRowControls(fpsRow, strings, false);
+  };
+
   const buildFpsRow = (strings) => {
     const row = document.createElement('div');
     row.className = 'setting-row stacked ytmi-fps-row';
@@ -314,13 +489,12 @@ export function installSettingsEnhancements({
     title.textContent = strings.fpsTitle;
     const desc = document.createElement('span');
     desc.className = 'setting-desc';
-    desc.textContent = strings.fpsDesc;
+    desc.id = 'ytmi-fps-desc';
     titleWrap.append(title, desc);
 
     const badge = document.createElement('span');
     badge.className = 'setting-value-badge';
     badge.id = 'ytmi-fps-val';
-    badge.textContent = `${currentFps} FPS`;
 
     top.append(titleWrap, badge);
 
@@ -332,49 +506,26 @@ export function installSettingsEnhancements({
     slider.type = 'range';
     slider.id = 'ytmi-fps-slider';
     slider.min = String(FPS_MIN);
-    slider.max = String(FPS_MAX);
+    slider.max = String(detectedMaxFps);
     slider.step = '1';
-    slider.value = String(currentFps);
-    updateSliderFill(slider);
-
-    const syncFpsControls = (val, persist) => {
-      const clamped = clampFps(val, 30);
-      applyFpsToEngine(clamped);
-      badge.textContent = `${clamped} FPS`;
-      slider.value = String(clamped);
-      updateSliderFill(slider);
-      presetsWrap.querySelectorAll('.ytm-lang-pill').forEach((btn) => {
-        btn.classList.toggle('active', Number(btn.dataset.fps) === clamped);
-      });
-      if (persist) {
-        void storageSet(FPS_STORAGE_KEY, clamped);
-      }
-    };
-
-    for (const preset of FPS_PRESETS) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'ytm-lang-pill' + (preset === currentFps ? ' active' : '');
-      btn.dataset.fps = String(preset);
-      btn.textContent = `${preset} FPS`;
-      btn.addEventListener('click', (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        syncFpsControls(preset, true);
-      });
-      presetsWrap.appendChild(btn);
-    }
 
     slider.addEventListener('input', (ev) => {
       ev.stopPropagation();
-      syncFpsControls(slider.value, false);
+      const val = Number(slider.value);
+      applyFpsToEngine(val >= detectedMaxFps ? 'max' : val);
+      const activeStrings = LABELS[getActiveUiLang(document.getElementById('ytm-settings-panel'))] || LABELS.en;
+      syncFpsRowControls(row, activeStrings, false);
     });
     slider.addEventListener('change', (ev) => {
       ev.stopPropagation();
-      syncFpsControls(slider.value, true);
+      const val = Number(slider.value);
+      applyFpsToEngine(val >= detectedMaxFps ? 'max' : val);
+      const activeStrings = LABELS[getActiveUiLang(document.getElementById('ytm-settings-panel'))] || LABELS.en;
+      syncFpsRowControls(row, activeStrings, true);
     });
 
     row.append(top, presetsWrap, slider);
+    syncFpsRowControls(row, strings, false);
     return row;
   };
 
@@ -457,16 +608,7 @@ export function installSettingsEnhancements({
         bgCard.appendChild(fpsRow);
       }
     } else {
-      const badge = fpsRow.querySelector('#ytmi-fps-val');
-      const slider = fpsRow.querySelector('#ytmi-fps-slider');
-      if (badge) badge.textContent = `${currentFps} FPS`;
-      if (slider) {
-        slider.value = String(currentFps);
-        updateSliderFill(slider);
-      }
-      fpsRow.querySelectorAll('.ytm-lang-pill').forEach((btn) => {
-        btn.classList.toggle('active', Number(btn.dataset.fps) === currentFps);
-      });
+      syncFpsRowControls(fpsRow, strings, false);
     }
   };
 
@@ -482,19 +624,14 @@ export function installSettingsEnhancements({
       const lang = getActiveUiLang(panel);
       const strings = LABELS[lang] || LABELS.en;
 
-      // Always restore moved DOM nodes first before re-evaluating target mode
       restoreAllMovedNodes();
-
-      // Clear previous mod-hidden marks
       panel.querySelectorAll('.ytmi-mod-hidden').forEach((el) => el.classList.remove('ytmi-mod-hidden'));
 
-      // Ensure FPS row exists inside #panel-bg first
       ensureFpsRow(panel, strings);
 
       const isMod = currentUiMode === 'mod';
       panel.classList.toggle('ytmi-mod-ui', isMod);
 
-      // Update caption & sidebar tab labels cleanly while preserving original text for author mode
       const captionEl = panel.querySelector('.settings-app-caption');
       if (captionEl) {
         if (!captionEl.dataset.origText) captionEl.dataset.origText = captionEl.textContent || '';
@@ -538,7 +675,6 @@ export function installSettingsEnhancements({
           moveWithAnchor(bgCard, bgSlot);
         }
 
-        // Hide non-essential visuals toggles in Mod mode
         setRowHiddenInMod(panel, 'left-align-toggle', true);
         setRowHiddenInMod(panel, 'auto-continue-toggle', true);
 
@@ -552,7 +688,6 @@ export function installSettingsEnhancements({
         setRowHiddenInMod(panel, 'animated-caption-toggle', true);
         setRowHiddenInMod(panel, 'meaning-always-toggle', true);
 
-        // Hide the experimental Korean reading section (3rd section in #panel-lyrics)
         const lyricsPanel = panel.querySelector('#panel-lyrics');
         if (lyricsPanel) {
           const korToggle = lyricsPanel.querySelector('#korean-pronunciation-toggle');
@@ -594,7 +729,6 @@ export function installSettingsEnhancements({
           }
         }
 
-        // If user was on a hidden tab (bg/video/sources/integrations), switch smoothly to visuals
         const activeTab = panel.querySelector('.settings-tab-btn.active')?.getAttribute('data-tab');
         if (activeTab && !['visuals', 'lyrics', 'translation', 'data'].includes(activeTab)) {
           panel.querySelector('.settings-tab-btn[data-tab="visuals"]')?.click();
@@ -620,10 +754,10 @@ export function installSettingsEnhancements({
       enhancePanel(panel);
       const panelObs = new MutationObserver(() => {
         if (isApplying) return;
-        // Re-enhance whenever upstream renderSettings() replaces panel innerHTML
         if (panel.querySelector('.settings-tabs') && !panel.querySelector('#ytmi-fps-row')) {
           movedNodes.clear();
           enhancePanel(panel);
+          void refreshDetectedCap();
         }
       });
       panelObs.observe(panel, { childList: true });
@@ -650,10 +784,20 @@ export function installSettingsEnhancements({
   attachObserver();
 
   return {
-    getFps: () => currentFps,
+    getFps: () => (useMaxFps ? detectedMaxFps : Math.min(currentFps, detectedMaxFps)),
+    getMaxFps: () => detectedMaxFps,
+    isMaxFps: () => useMaxFps,
+    setMaxFps: (cap) => {
+      applyMaxFpsToEngine(cap);
+      const panel = document.getElementById('ytm-settings-panel');
+      if (panel) refreshFpsRowUi(panel);
+      return detectedMaxFps;
+    },
     setFps: (fps) => {
       applyFpsToEngine(fps);
-      return storageSet(FPS_STORAGE_KEY, currentFps);
+      const panel = document.getElementById('ytm-settings-panel');
+      if (panel) refreshFpsRowUi(panel);
+      return storageSet(FPS_STORAGE_KEY, useMaxFps ? 'max' : currentFps);
     },
     getUiMode: () => currentUiMode,
     setUiMode: (mode) => {

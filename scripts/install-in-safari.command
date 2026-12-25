@@ -3,7 +3,11 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-USERSCRIPT_PATH="$PROJECT_DIR/dist/ytm-immersion-safari.user.js"
+SCRIPT_NAME="ytm-immersion-mod.user.js"
+if [[ "${1:-}" == "--author" ]]; then
+  SCRIPT_NAME="ytm-immersion-safari.user.js"
+fi
+USERSCRIPT_PATH="$PROJECT_DIR/dist/$SCRIPT_NAME"
 
 if [[ ! -f "$USERSCRIPT_PATH" ]]; then
   echo "找不到 $USERSCRIPT_PATH，正在重新打包..."

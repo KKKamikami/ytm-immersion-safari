@@ -13,7 +13,7 @@ Enjoy YouTube Music's immersive UI, synced lyrics, and smooth **30 FPS dithered 
 
 - **Simplified Mod Edition (`ytm-immersion-mod.user.js`, default in macOS & Windows Apps)**: Streamlines the settings panel from 8 tabs down to **4 clean, essential tabs** (*Appearance*, *Lyrics*, *Translate*, *Data*) while keeping 100% of the original glassmorphism style and SVG icons. Includes a **1-click switcher** at the bottom of the sidebar (`Mod Lite | Original`) to switch back to the full Author Style panel anytime.
 - **Author Style Edition (`ytm-immersion-safari.user.js`)**: Preserves the complete original 8-tab settings panel from upstream, plus the new FPS control and 1-click mode switcher.
-- **Adjustable Background Animation FPS (`12–60 FPS`, included in both editions)**: Fine-tune fluid background smoothness live via quick presets (**`12` / `24` / `30` / `60 FPS`**) or slider without reloading.
+- **Dynamic System Refresh-Rate FPS Control (`12 – System Max Hz`, included in both editions)**: Automatically detects your monitor's native refresh rate (`60 / 120 / 144 / 165 / 240+ Hz`) as the slider ceiling, with live presets and an uncapped native-VSync **Max** option.
 - **Cross-Platform Fluid Background Engine**: `requestAnimationFrame` frame pacing (eliminates Windows 15.6 ms timer jitter), 4× sharper mesh (`RES_DIV = 3`), GLSL screen-space dithering (eliminates 8-bit banding on Windows monitors), overscanned 64×64 artwork blur (fixes Chromium/Skia dark edges), and smooth CSS fallback.
 
 ### Option 1: Browser Userscript (Safari / Chrome / Edge)
@@ -94,7 +94,7 @@ npm test
 
 - **魔改簡化版（`ytm-immersion-mod.user.js`，macOS／Windows 獨立 App 預設採用）**：將原版 8 個設定分頁精簡為 **4 個核心分頁**（外觀與背景、歌詞與效果、翻譯與來源、資料管理），100% 沿用原版玻璃擬態設計與 SVG 圖標，只保留最實用的功能與調節項；側邊欄下方內建**一鍵切換開關（`魔改精簡 | 原作者版`）**，隨時可無痛切回完整介面。
 - **原作者風格版（`ytm-immersion-safari.user.js`）**：完整保留原作者 8 分頁設定介面，並同步內建全新 **FPS 調節**與一鍵切換開關。
-- **背景動畫幀率（FPS）自由調節（`12–60 FPS`，雙版本皆內建）**：內建 **`12 / 24 / 30 / 60 FPS`** 一鍵預設按鈕與細調滑桿，即時生效免重新整理並自動記憶。
+- **背景動畫幀率（FPS）自動偵測系統上限（`12 – 螢幕最高更新率`，雙版本皆內建）**：自動偵測本機螢幕更新率作為滑桿上限（支援 `60 / 120 / 144 / 165 / 240+ Hz`），內建動態預設鈕與「系統上限（原生滿幀）」模式，即時生效免重新整理並自動記憶。
 - **跨平台流動背景畫質強化**：原生 `requestAnimationFrame` 節拍（消除 Windows 15.6 ms 計時器抖動）、4 倍畫布解析度（`RES_DIV = 3`）＋ GLSL 抖色（消除 Windows 8-bit 色階斷層）、修正 Chromium/Skia 封面邊緣發黑問題，以及順滑的 CSS 備援模式。
 
 ### 方式一：瀏覽器腳本安裝（Safari／Chrome／Edge）

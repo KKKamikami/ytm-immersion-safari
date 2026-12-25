@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createYtmChromeShim } from '../src/safari/chrome-shim.js';
 import { createGmFetch } from '../src/safari/gm-fetch.js';
-import { clampFps } from '../src/safari/mod-settings.js';
+import { clampFps, snapRefreshRate, buildFpsPresets } from '../src/safari/mod-settings.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -174,11 +174,23 @@ test('built YTM-Immersion Safari userscript bundle is complete and MIT compliant
   assert.ok(content.includes('"defaultUiMode":"author"'), 'Author build should default to author UI mode');
 });
 
-test('built YTM-Immersion Simplified Mod bundle and FPS clamping are valid', () => {
-  assert.equal(clampFps(5), 12);
-  assert.equal(clampFps(30), 30);
-  assert.equal(clampFps(120), 60);
-  assert.equal(clampFps('invalid', 30), 30);
+test('built YTM-Immersion Simplified Mod bundle and dynamic system FPS cap are valid', () => {
+  assert.equal(clampFps(5, 30, 60), 12);
+  assert.equal(clampFps(30, 30, 60), 30);
+  assert.equal(clampFps(120, 30, 60), 60);
+  assert.equal(clampFps(144, 30, 144), 144);
+  assert.equal(clampFps('max', 30, 240), 240);
+  assert.equal(clampFps('invalid', 30, 120), 30);
+
+  assert.equal(snapRefreshRate(59.94), 60);
+  assert.equal(snapRefreshRate(119.8), 120);
+  assert.equal(snapRefreshRate(143.9), 144);
+  assert.equal(snapRefreshRate(239.5), 240);
+
+  assert.deepEqual(buildFpsPresets(60), [12, 24, 30, 60]);
+  assert.deepEqual(buildFpsPresets(120), [12, 30, 60, 120]);
+  assert.deepEqual(buildFpsPresets(144), [12, 30, 60, 144]);
+  assert.deepEqual(buildFpsPresets(240), [12, 30, 60, 240]);
 
   assert.ok(fs.existsSync(DIST_MOD_FILE), `Expected built mod userscript at ${DIST_MOD_FILE}`);
   const modContent = fs.readFileSync(DIST_MOD_FILE, 'utf8');
@@ -187,6 +199,7 @@ test('built YTM-Immersion Simplified Mod bundle and FPS clamping are valid', () 
   assert.ok(modContent.includes('"defaultUiMode":"mod"'), 'Mod build should default to mod UI mode');
   assert.ok(modContent.includes('ytm_fluid_bg_fps'), 'Missing FPS storage persistence key');
   assert.ok(modContent.includes('ytm_settings_ui_mode'), 'Missing UI mode persistence key');
+  assert.ok(modContent.includes('setMaxFps'), 'Missing dynamic setMaxFps engine hook');
   assert.ok(modContent.includes('@license      MIT'));
   assert.ok(modContent.includes('Copyright (c) 2025 Naikaku'));
 });

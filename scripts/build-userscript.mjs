@@ -144,9 +144,9 @@ function patchFluidBgForSmoothCrossPlatform(src) {
     out = out.replace(target, replacement);
   };
 
-  // Higher mesh resolution (1/3 instead of 1/6) + adjustable 12–60 FPS (default 30 FPS)
+  // Higher mesh resolution (1/3 instead of 1/6) + dynamic system display refresh-rate FPS cap
   mustReplace('const RES_DIV = 6;', 'const RES_DIV = 3;', 'RES_DIV');
-  mustReplace('const FPS = 12;', 'let targetFps = 30;', 'FPS');
+  mustReplace('const FPS = 12;', 'let targetFps = 30;\n  let maxFps = 60;\n  let useMaxFps = false;', 'FPS');
 
   // Avoid Windows hybrid-GPU/software fallback caused by low-power WebGL hint
   mustReplace(
@@ -191,7 +191,8 @@ function patchFluidBgForSmoothCrossPlatform(src) {
     `  const draw = (now) => {
     rafId = 0;
     if (!wanted || !gl) return;
-    if (lastDraw && (now - lastDraw) < (1000 / targetFps - 1.5)) {
+    const effectiveFps = useMaxFps ? maxFps : Math.min(targetFps, maxFps);
+    if (!useMaxFps && effectiveFps < maxFps && lastDraw && (now - lastDraw) < (1000 / effectiveFps - 1.5)) {
       rafId = requestAnimationFrame(draw);
       return;
     }
@@ -204,7 +205,7 @@ function patchFluidBgForSmoothCrossPlatform(src) {
     'raf-pacing',
   );
 
-  // Expose runtime setFps/getFps API on FluidBg and globalThis.__ytmiFluidBg
+  // Expose runtime dynamic FPS & system-cap API on FluidBg and globalThis.__ytmiFluidBg
   mustReplace(
     `    isRunning: () => !!(rafId || waitTimer),
     redraw,
@@ -212,15 +213,38 @@ function patchFluidBgForSmoothCrossPlatform(src) {
   };
 })();`,
     `    isRunning: () => !!(rafId || waitTimer),
+    setMaxFps: (cap) => {
+      const n = Math.round(Number(cap));
+      if (!Number.isFinite(n)) return maxFps;
+      maxFps = Math.max(60, Math.min(360, n));
+      if (useMaxFps) targetFps = maxFps;
+      else if (targetFps > maxFps) targetFps = maxFps;
+      return maxFps;
+    },
+    getMaxFps: () => maxFps,
+    isMaxFps: () => useMaxFps,
     setFps: (nextFps) => {
+      if (nextFps === 'max') {
+        useMaxFps = true;
+        targetFps = maxFps;
+        lastDraw = 0;
+        if (!wanted && shown) redraw();
+        return maxFps;
+      }
       const n = Math.round(Number(nextFps));
       if (!Number.isFinite(n)) return targetFps;
-      targetFps = Math.max(12, Math.min(60, n));
+      if (n >= maxFps) {
+        useMaxFps = true;
+        targetFps = maxFps;
+      } else {
+        useMaxFps = false;
+        targetFps = Math.max(12, Math.min(maxFps, n));
+      }
       lastDraw = 0;
       if (!wanted && shown) redraw();
-      return targetFps;
+      return useMaxFps ? maxFps : targetFps;
     },
-    getFps: () => targetFps,
+    getFps: () => (useMaxFps ? maxFps : Math.min(targetFps, maxFps)),
     redraw,
     TEX,
   };
@@ -309,7 +333,7 @@ async function bundleEdition({
   contentScriptsCode,
 }) {
   const isMod = edition === 'mod';
-  const fullVersion = isMod ? `${upstreamVersion}-mod.1` : `${upstreamVersion}-safari.5`;
+  const fullVersion = isMod ? `${upstreamVersion}-mod.2` : `${upstreamVersion}-safari.6`;
 
   const virtualModule = `
 export const META = ${JSON.stringify({
