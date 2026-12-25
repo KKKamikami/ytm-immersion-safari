@@ -7,7 +7,7 @@
 ## English
 
 Unofficial **Userscript** and **native macOS / Windows standalone App** port of [naikaku1/YTM_Immersion](https://github.com/naikaku1/YTM_Immersion) (v3.0.7).  
-Enjoy YouTube Music's immersive UI, synced lyrics, and smooth **30 FPS dithered WebGL fluid background** on macOS Safari, Windows browsers, or native standalone desktop apps.
+Enjoy YouTube Music's immersive UI, synced lyrics, and smooth **dithered WebGL fluid background (with auto-detected system refresh-rate FPS up to 120 / 144 / 240+ Hz)** on macOS Safari, Windows browsers, or native standalone desktop apps.
 
 ### Two Standalone Editions + Dynamic System Refresh-Rate FPS Control
 
@@ -16,7 +16,7 @@ Both editions are **completely separate, standalone builds** (available as Brows
 - **Simplified Mod Edition (`ytm-immersion-mod.user.js` / `YTM Immersion.app` / `YTMImmersion-Mod.exe`)**: Features a redesigned compact **3-tab top segmented bar** settings panel (*Appearance*, *Lyrics & Sync*, *Maintenance*) keeping the exact original dark glassmorphism, `#ff2d55` accent, and SVG icons — removing translation, sources, Discord, and non-essential clutter.
 - **Author Style Edition (`ytm-immersion-safari.user.js` / `YTM Immersion Author.app` / `YTMImmersion-Author.exe`)**: Preserves the complete original 8-tab settings panel from upstream verbatim, enhanced with dynamic FPS control and upgraded cross-platform fluid background rendering.
 - **Dynamic System Refresh-Rate FPS Control (`12 – System Max Hz`, included in both editions)**: Automatically detects your monitor's native refresh rate (`60 / 120 / 144 / 165 / 240+ Hz`) as the slider ceiling, with live presets and an uncapped native-VSync **Max** option.
-- **Cross-Platform Fluid Background Engine**: `requestAnimationFrame` frame pacing (eliminates Windows 15.6 ms timer jitter), 4× sharper mesh (`RES_DIV = 3`), GLSL screen-space dithering (eliminates 8-bit banding on Windows monitors), overscanned 64×64 artwork blur (fixes Chromium/Skia dark edges), and smooth CSS fallback.
+- **Cross-Platform Fluid Background Engine**: `requestAnimationFrame` frame pacing (eliminates Windows 15.6 ms timer jitter), 4× sharper mesh (`RES_DIV = 3`), GLSL screen-space dithering (eliminates 8-bit banding on Windows monitors), crisp unblurred 64×64 artwork texture fed directly to WebGL (fixes Chromium/Skia 2D canvas blur washout so Windows matches macOS WebKit vibrancy), and smooth CSS fallback.
 
 ### Option 1: Browser Userscript (Safari / Chrome / Edge)
 
@@ -63,7 +63,7 @@ Run `YTM-Immersion` in a standalone native Windows app powered by Microsoft Edge
   - **`Ctrl + Alt + T`**: Toggle **Keep Window on Top** (remembered across launches).
   - **`Alt + Shift + I`**: Toggle Immersion Mode.
   - **Remembers last window size, position, and maximized state** across restarts.
-  - **Customizing the App Icon**: No third-party trademarked icon is bundled. Right-click a shortcut to `YTMImmersion.exe` → **Properties → Change Icon**, or place your own `AppIcon.ico` at `windows-app/Resources/AppIcon.ico` before running `build-app.ps1`.
+  - **Customizing the App Icon**: No third-party trademarked icon is bundled. Drop your own `app.ico` next to `YTMImmersion-Mod.exe` / `YTMImmersion-Author.exe` to automatically apply it to the window and taskbar at launch (no rebuild needed), or right-click a shortcut → **Properties → Change Icon**.
 
 ### Security & Privacy (macOS & Windows Apps)
 
@@ -93,7 +93,7 @@ npm test
 ## 繁體中文
 
 本專案為 [naikaku1/YTM_Immersion](https://github.com/naikaku1/YTM_Immersion)（v3.0.7）的非官方 **瀏覽器 Userscript** 與 **macOS／Windows 原生獨立視窗 App** 移植版。  
-全面升級跨平台動態背景渲染，讓 Windows 與 macOS 皆享有流暢的 **30 FPS 防色階斷層 WebGL 流動背景**。
+全面升級跨平台動態背景渲染，讓 Windows 與 macOS 皆享有流暢的 **防色階斷層 WebGL 流動背景（自動偵測螢幕更新率上限，支援 60 / 120 / 144 / 240+ Hz）**。
 
 ### 雙獨立版本設定介面＋自動偵測系統上限 FPS
 
@@ -102,7 +102,7 @@ npm test
 - **魔改簡化版（`ytm-immersion-mod.user.js`／`YTM Immersion.app`／`YTMImmersion-Mod.exe`）**：全新設計的緊湊型**頂部 3 分頁膠囊分頁列**介面（外觀與背景、歌詞與同步、維護與重設），100% 沿用原版深色玻璃擬態、`#ff2d55` 強調色與 SVG 圖標，徹底移除翻譯、來源、Discord 等較少使用的項目。
 - **原作者風格版（`ytm-immersion-safari.user.js`／`YTM Immersion Author.app`／`YTMImmersion-Author.exe`）**：完整保留原作者原版 8 分頁設定介面，並同步內建全新動態 FPS 調節與跨平台流動背景畫質強化。
 - **背景動畫幀率（FPS）自動偵測系統上限（`12 – 螢幕最高更新率`，雙版本皆內建）**：自動偵測本機螢幕更新率作為滑桿上限（支援 `60 / 120 / 144 / 165 / 240+ Hz`），內建動態預設鈕與「系統上限（原生滿幀）」模式，即時生效免重新整理並自動記憶。
-- **跨平台流動背景畫質強化**：原生 `requestAnimationFrame` 節拍（消除 Windows 15.6 ms 計時器抖動）、4 倍畫布解析度（`RES_DIV = 3`）＋ GLSL 抖色（消除 Windows 8-bit 色階斷層）、修正 Chromium/Skia 封面邊緣發黑問題，以及順滑的 CSS 備援模式。
+- **跨平台流動背景畫質強化**：原生 `requestAnimationFrame` 節拍（消除 Windows 15.6 ms 計時器抖動）、4 倍畫布解析度（`RES_DIV = 3`）＋ GLSL 抖色（消除 Windows 8-bit 色階斷層）、將清晰 64×64 封面直接送入 WebGL（修復 Windows Chromium/Skia 過度模糊變灰泥的問題，完整對齊 macOS WebKit 鮮明波浪），以及順滑的 CSS 備援模式。
 
 ### 方式一：瀏覽器腳本安裝（Safari／Chrome／Edge）
 
@@ -149,7 +149,7 @@ cd ytm-immersion-safari
   - **`Ctrl + Alt + T`**：開啟／關閉**視窗置頂**（自動記憶狀態）。
   - **`Alt + Shift + I`**：開啟／關閉沉浸模式。
   - **自動記住上次關閉的視窗大小、位置與最大化狀態**，並支援 Windows 10/11 原生深色標題列。
-  - **自行更換圖示**：對 `YTMImmersion.exe` 建立捷徑 → 右鍵「內容 → 變更圖示」，或在編譯前將自訂圖示放至 `windows-app/Resources/AppIcon.ico`。
+  - **自行更換圖示**：本公開倉庫不含第三方商標圖示；只要將自訂的 `app.ico` 放在 `.exe` 同資料夾下，開啟時就會自動套用到視窗與工作列圖示（免重新編譯），亦可對捷徑按右鍵「內容 → 變更圖示」。
 
 ### 安全性與隱私保護（macOS & Windows App）
 
