@@ -13,6 +13,13 @@ namespace YTMImmersion;
 internal sealed class MainForm : Form
 {
     private const string HomeUrl = "https://music.youtube.com/";
+#if EDITION_AUTHOR
+    private const string AppWindowTitle = "YTM Immersion Author";
+    private const string AppDataFolderName = "YTMImmersionAuthorApp";
+#else
+    private const string AppWindowTitle = "YTM Immersion Mod";
+    private const string AppDataFolderName = "YTMImmersionApp";
+#endif
     private const int MinWindowWidth = 420;
     private const int MinWindowHeight = 320;
 
@@ -71,7 +78,7 @@ internal sealed class MainForm : Form
     {
         _appDataDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "YTMImmersionApp"
+            AppDataFolderName
         );
         Directory.CreateDirectory(_appDataDir);
         _gmStoragePath = Path.Combine(_appDataDir, "gm-storage.json");
@@ -82,7 +89,7 @@ internal sealed class MainForm : Form
         LoadSettings();
         LoadUserscript();
 
-        Text = "YTM Immersion";
+        Text = AppWindowTitle;
         BackColor = Color.Black;
         ForeColor = Color.White;
         MinimumSize = new Size(MinWindowWidth, MinWindowHeight);

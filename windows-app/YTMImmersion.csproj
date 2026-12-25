@@ -1,15 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <Edition Condition="'$(Edition)' == ''">mod</Edition>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>YTMImmersion</AssemblyName>
-    <RootNamespace>YTMImmersion</RootNamespace>
     <Version>3.0.7</Version>
-    <Product>YTM Immersion</Product>
+    <AssemblyName Condition="'$(Edition)' == 'author'">YTMImmersion-Author</AssemblyName>
+    <AssemblyName Condition="'$(Edition)' != 'author'">YTMImmersion-Mod</AssemblyName>
+    <RootNamespace>YTMImmersion</RootNamespace>
+    <Product Condition="'$(Edition)' == 'author'">YTM Immersion Author</Product>
+    <Product Condition="'$(Edition)' != 'author'">YTM Immersion Mod</Product>
+    <DefineConstants Condition="'$(Edition)' == 'author'">$(DefineConstants);EDITION_AUTHOR</DefineConstants>
     <Description>Unofficial native Windows WebView2 wrapper for YTM-Immersion (MIT License)</Description>
     <!-- Optional user-supplied icon (not bundled in this public repository) -->
     <ApplicationIcon Condition="Exists('Resources\AppIcon.ico')">Resources\AppIcon.ico</ApplicationIcon>
@@ -19,7 +23,13 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(Edition)' == 'author'">
+    <None Include="..\dist\ytm-immersion-safari.user.js" Link="ytm-immersion-safari.user.js">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(Edition)' != 'author'">
     <None Include="..\dist\ytm-immersion-mod.user.js" Link="ytm-immersion-safari.user.js">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

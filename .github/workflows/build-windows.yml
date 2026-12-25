@@ -1,4 +1,4 @@
-name: Build Windows Standalone App
+name: Build Windows Standalone Apps (Mod + Author)
 
 on:
   workflow_dispatch:
@@ -22,18 +22,28 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      - name: Build Windows x64 portable app (self-contained, icon-free)
+      - name: Build both Mod & Author Windows x64 portable apps (self-contained, icon-free)
         shell: pwsh
         run: |
-          ./windows-app/build-app.ps1 -Zip
-          Test-Path "./windows-app/dist/YTM-Immersion-Windows-x64/YTMImmersion.exe"
-          Test-Path "./windows-app/dist/YTM-Immersion-Windows-x64/ytm-immersion-safari.user.js"
-          Test-Path "./windows-app/dist/YTM-Immersion-Windows-x64.zip"
-          Get-ChildItem "./windows-app/dist/YTM-Immersion-Windows-x64"
+          ./windows-app/build-app.ps1 -Edition all -Zip
+          Test-Path "./windows-app/dist/YTM-Immersion-Mod-Windows-x64/YTMImmersion-Mod.exe"
+          Test-Path "./windows-app/dist/YTM-Immersion-Mod-Windows-x64/ytm-immersion-safari.user.js"
+          Test-Path "./windows-app/dist/YTM-Immersion-Mod-Windows-x64.zip"
+          Test-Path "./windows-app/dist/YTM-Immersion-Author-Windows-x64/YTMImmersion-Author.exe"
+          Test-Path "./windows-app/dist/YTM-Immersion-Author-Windows-x64/ytm-immersion-safari.user.js"
+          Test-Path "./windows-app/dist/YTM-Immersion-Author-Windows-x64.zip"
+          Get-ChildItem "./windows-app/dist/*.zip"
 
-      - name: Upload Windows portable ZIP artifact
+      - name: Upload Windows Mod ZIP artifact
         uses: actions/upload-artifact@v4
         with:
-          name: YTM-Immersion-Windows-x64
-          path: windows-app/dist/YTM-Immersion-Windows-x64.zip
+          name: YTM-Immersion-Mod-Windows-x64
+          path: windows-app/dist/YTM-Immersion-Mod-Windows-x64.zip
+          if-no-files-found: error
+
+      - name: Upload Windows Author ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: YTM-Immersion-Author-Windows-x64
+          path: windows-app/dist/YTM-Immersion-Author-Windows-x64.zip
           if-no-files-found: error

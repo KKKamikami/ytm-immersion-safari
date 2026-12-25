@@ -3,6 +3,12 @@ import Foundation
 import WebKit
 
 private let kHomeURL = URL(string: "https://music.youtube.com/")!
+private let kAppEdition: String =
+  ((Bundle.main.object(forInfoDictionaryKey: "YTMImmersionEdition") as? String)?.lowercased() == "author")
+  ? "author"
+  : "mod"
+private let kAppSupportFolderName: String =
+  kAppEdition == "author" ? "YTMImmersionAuthorApp" : "YTMImmersionApp"
 private let kAlwaysOnTopKey = "YTMImmersionAlwaysOnTop"
 private let kSavedWindowFrameKey = "YTMImmersionSavedWindowFrame"
 private let kLegacyAutosaveFrameKey = "NSWindow Frame YTMImmersionMainWindow"
@@ -41,7 +47,7 @@ final class GMStorageStore: @unchecked Sendable {
     let appSupport =
       fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
       ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
-    let dir = appSupport.appendingPathComponent("YTMImmersionApp", isDirectory: true)
+    let dir = appSupport.appendingPathComponent(kAppSupportFolderName, isDirectory: true)
     try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
     self.fileURL = dir.appendingPathComponent("gm-storage.json")
     self.values = Self.loadDisk(from: self.fileURL)
@@ -269,7 +275,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     let appSupport =
       fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
       ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
-    let dir = appSupport.appendingPathComponent("YTMImmersionApp", isDirectory: true)
+    let dir = appSupport.appendingPathComponent(kAppSupportFolderName, isDirectory: true)
     try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
     return dir.appendingPathComponent("window-frame.json")
   }
@@ -629,7 +635,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
       backing: .buffered,
       defer: false
     )
-    window.title = "YTM Immersion"
+    window.title = kAppEdition == "author" ? "YTM Immersion Author" : "YTM Immersion"
     window.isReleasedWhenClosed = false
     window.collectionBehavior = [.fullScreenPrimary]
     window.minSize = NSSize(width: 420, height: 320)

@@ -25,33 +25,36 @@ Enjoy YouTube Music's immersive UI, synced lyrics, and smooth **30 FPS dithered 
    - *Safari note*: If Safari displays the raw script code directly, this is normal — simply close the tab, then refresh YouTube Music to confirm the script is active.
 3. Open [YouTube Music](https://music.youtube.com/) and press **`Option + Shift + I`** (`Alt + Shift + I` on Windows) or click the **IMMERSION** button.
 
-### Option 2: Native macOS WebKit App (For Standalone Dock Window)
+### Option 2: Native macOS WebKit Apps (Both Mod & Author Editions)
 
-macOS Safari's built-in "Add to Dock" Web Apps block all Safari extensions. To run `YTM-Immersion` in a standalone Dock window, compile the included native `WKWebView` app on your Mac (requires Xcode Command Line Tools):
+macOS Safari's built-in "Add to Dock" Web Apps block all Safari extensions. To run `YTM-Immersion` in a standalone Dock window, compile the included native `WKWebView` apps on your Mac (requires Xcode Command Line Tools):
 
 ```bash
 git clone https://github.com/KKKamikami/ytm-immersion-safari.git
 cd ytm-immersion-safari
-./macos-app/build-app.sh
+./macos-app/build-app.sh               # Builds BOTH Mod & Author .app editions
+# Or pick one: --edition mod / --edition author
 ```
 
-- Installs `~/Applications/YTM Immersion.app` (Universal Binary: Apple Silicon + Intel) that you can drag to your Dock.
+- Installs **both** `~/Applications/YTM Immersion.app` (Simplified Mod) and `~/Applications/YTM Immersion Author.app` (Author Style) as Universal Binaries (Apple Silicon + Intel) with independent settings storage.
 - **Native macOS Full Screen**: click the green window button or press **`Ctrl + Cmd + F`** (automatically coordinates with Always on Top).
 - **Always on Top**: press **`Option + Cmd + T`** (or `YTM-Immersion > Keep Window on Top`; remembered across launches).
 - **Remembers last window size and position** across restarts (supports compact sizes down to `420×320`).
-- Pass `--dmg` to also package a local `.dmg` installer (`macos-app/dist/YTM-Immersion-macOS.dmg`).
-- **Customizing the App Icon**: No third-party trademarked icon is bundled. Select `YTM Immersion.app` in Finder → press **`Cmd + I`** → paste/drag any custom image onto the top-left icon, or place your own `AppIcon.icns` at `macos-app/Resources/AppIcon.icns` before building.
+- Pass `--dmg` to also package local `.dmg` installers (`YTM-Immersion-Mod-macOS.dmg` & `YTM-Immersion-Author-macOS.dmg`).
+- **Customizing the App Icon**: No third-party trademarked icon is bundled. Select the `.app` in Finder → press **`Cmd + I`** → paste/drag any custom image onto the top-left icon, or place your own `AppIcon.icns` at `macos-app/Resources/AppIcon.icns` before building.
 
-### Option 3: Native Windows WebView2 App (Windows 10 / 11)
+### Option 3: Native Windows WebView2 Apps (Both Mod & Author Editions, Windows 10 / 11)
 
 Run `YTM-Immersion` in a standalone native Windows app powered by Microsoft Edge **WebView2** with GPU rasterization enabled for silky WebGL backgrounds:
 
-- **Direct Portable Download (Recommended)**: Download **`YTM-Immersion-Windows-x64.zip`** from **[Latest Release](https://github.com/KKKamikami/ytm-immersion-safari/releases/latest)**, extract, and double-click `YTMImmersion.exe` (self-contained — no `.NET` install needed; uses Windows' built-in WebView2 Runtime).
-- **Or Build from Source on Windows** (requires [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)):
+- **Direct Portable Download (Recommended)**: Download from **[Latest Release](https://github.com/KKKamikami/ytm-immersion-safari/releases/latest)** (self-contained — no `.NET` install needed):
+  - 👉 **`YTM-Immersion-Mod-Windows-x64.zip`** (`YTMImmersion-Mod.exe` — Simplified Mod 4-tab UI)
+  - 👉 **`YTM-Immersion-Author-Windows-x64.zip`** (`YTMImmersion-Author.exe` — Full Author Style 8-tab UI)
+- **Or Build Both Editions from Source on Windows** (requires [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)):
   ```powershell
   git clone https://github.com/KKKamikami/ytm-immersion-safari.git
   cd ytm-immersion-safari
-  .\windows-app\build-app.ps1 -Zip
+  .\windows-app\build-app.ps1 -Edition all -Zip
   ```
 - **Shortcuts & Features**:
   - **`F11`** or **`Alt + Enter`**: Enter / Exit **Full Screen** (`Esc` also exits).
@@ -106,33 +109,36 @@ npm test
    - **Safari 說明**：若 Safari 點開後直接顯示腳本程式碼文字，這是正常現象；直接關閉該分頁，並重新整理 YouTube Music 確認是否已啟用即可。
 3. 開啟 [YouTube Music](https://music.youtube.com/)，點擊 **IMMERSION** 按鈕或按快捷鍵 **`Option + Shift + I`**（Windows 為 `Alt + Shift + I`）即可切換沉浸模式。
 
-### 方式二：原生 macOS WebKit 獨立視窗 App（適用於放 Dock 獨立開啟）
+### 方式二：原生 macOS WebKit 獨立視窗 App（同時提供魔改版與原作者版）
 
 macOS Safari 內建的「加入 Dock（Safari Web App）」會強制停用所有延伸功能。可直接在本機編譯內附的純原生 `WKWebView` App（需具備 Xcode Command Line Tools）：
 
 ```bash
 git clone https://github.com/KKKamikami/ytm-immersion-safari.git
 cd ytm-immersion-safari
-./macos-app/build-app.sh
+./macos-app/build-app.sh               # 一次編譯魔改版與原作者版雙 .app
+# 或單獨編譯：--edition mod / --edition author
 ```
 
-- 編譯後自動安裝通用執行檔（Apple Silicon + Intel）至 `~/Applications/YTM Immersion.app`，拖進 Dock 即可使用。
+- 編譯後自動安裝**雙版本**通用執行檔（Apple Silicon + Intel）至 `~/Applications/YTM Immersion.app`（魔改簡化版）與 `~/Applications/YTM Immersion Author.app`（原作者風格版），兩者設定各自獨立、可並存使用。
 - **原生 macOS 全螢幕**：點擊視窗左上角綠色按鈕或按 **`Ctrl + Cmd + F`** 進入／離開全螢幕（與視窗置頂自動協調切換）。
 - **視窗置頂（Always on Top）**：按 **`Option + Cmd + T`** 或在選單列點選 `YTM-Immersion > Keep Window on Top` 切換（自動記憶狀態）。
 - **自動記住上次關閉時的視窗大小與位置**，重新開啟即還原原本尺寸（支援縮小至 `420×320`）。
-- 加上 `--dmg` 參數可一併在本機打包 `.dmg` 安裝檔（`macos-app/dist/YTM-Immersion-macOS.dmg`）。
-- **自行更換 App 圖示**：本公開倉庫不含第三方商標圖示；在 Finder 選取 `YTM Immersion.app` → 按 **`Cmd + I`** 即可貼上自訂圖示，或在編譯前放入 `macos-app/Resources/AppIcon.icns`。
+- 加上 `--dmg` 參數可一併在本機打包雙版本 `.dmg` 安裝檔（`YTM-Immersion-Mod-macOS.dmg` 與 `YTM-Immersion-Author-macOS.dmg`）。
+- **自行更換 App 圖示**：本公開倉庫不含第三方商標圖示；在 Finder 選取 `.app` → 按 **`Cmd + I`** 即可貼上自訂圖示，或在編譯前放入 `macos-app/Resources/AppIcon.icns`。
 
-### 方式三：原生 Windows WebView2 獨立視窗 App（Windows 10 / 11）
+### 方式三：原生 Windows WebView2 獨立視窗 App（同時提供魔改版與原作者版，Windows 10 / 11）
 
 採用 Windows 內建 **Microsoft Edge WebView2** 原生核心，預設開啟 GPU 硬體光柵化，讓 Windows 也能擁有如 macOS 般絲滑的獨立音樂視窗：
 
-- **免安裝直接下載（推薦）**：前往 **[Latest Release](https://github.com/KKKamikami/ytm-immersion-safari/releases/latest)** 下載 **`YTM-Immersion-Windows-x64.zip`**，解壓後直接雙擊 `YTMImmersion.exe` 即可使用（已內嵌獨立執行環境，免另外安裝 .NET，亦不含第三方商標圖示）。
-- **或在 Windows 本機從原始碼編譯**（需安裝 [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)）：
+- **免安裝直接下載（推薦）**：前往 **[Latest Release](https://github.com/KKKamikami/ytm-immersion-safari/releases/latest)** 依喜好下載對應版本（已內嵌獨立執行環境，免裝 .NET，亦不含第三方商標圖示）：
+  - 👉 **`YTM-Immersion-Mod-Windows-x64.zip`**（`YTMImmersion-Mod.exe` — 魔改簡化 4 分頁介面）
+  - 👉 **`YTM-Immersion-Author-Windows-x64.zip`**（`YTMImmersion-Author.exe` — 原作者完整 8 分頁介面）
+- **或在 Windows 本機從原始碼一次編譯雙版本**（需安裝 [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)）：
   ```powershell
   git clone https://github.com/KKKamikami/ytm-immersion-safari.git
   cd ytm-immersion-safari
-  .\windows-app\build-app.ps1 -Zip
+  .\windows-app\build-app.ps1 -Edition all -Zip
   ```
 - **快捷鍵與功能**：
   - **`F11`** 或 **`Alt + Enter`**：進入／離開**全螢幕**（按 `Esc` 亦可離開）。
