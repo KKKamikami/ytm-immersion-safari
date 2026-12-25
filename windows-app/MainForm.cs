@@ -94,6 +94,7 @@ internal sealed class MainForm : Form
         ForeColor = Color.White;
         MinimumSize = new Size(MinWindowWidth, MinWindowHeight);
         KeyPreview = true;
+        LoadCustomIconIfPresent();
 
         RestoreInitialWindowFrame();
         SetupMenuStrip();
@@ -868,6 +869,7 @@ internal sealed class MainForm : Form
                 StartPosition = FormStartPosition.CenterParent,
                 BackColor = Color.Black,
                 TopMost = TopMost,
+                Icon = Icon,
             };
             popupForm.HandleCreated += (_, _) => EnableDarkTitleBar(popupForm.Handle);
 
@@ -883,6 +885,22 @@ internal sealed class MainForm : Form
         finally
         {
             deferral.Complete();
+        }
+    }
+
+    private void LoadCustomIconIfPresent()
+    {
+        try
+        {
+            string iconPath = Path.Combine(AppContext.BaseDirectory, "app.ico");
+            if (File.Exists(iconPath))
+            {
+                Icon = new Icon(iconPath);
+            }
+        }
+        catch
+        {
+            // Ignore malformed or unreadable user-supplied icon files.
         }
     }
 
