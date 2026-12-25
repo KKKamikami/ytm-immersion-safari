@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'windows-app/**'
+      - 'dist/ytm-immersion-mod.user.js'
       - 'dist/ytm-immersion-safari.user.js'
       - '.github/workflows/build-windows.yml'
 

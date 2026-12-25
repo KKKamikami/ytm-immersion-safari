@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\dist\ytm-immersion-safari.user.js" Link="ytm-immersion-safari.user.js">
+    <None Include="..\dist\ytm-immersion-mod.user.js" Link="ytm-immersion-safari.user.js">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>

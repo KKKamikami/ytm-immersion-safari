@@ -1,11 +1,18 @@
-export function renderUserscriptHeader(upstreamVersion) {
-  const version = `${upstreamVersion}-safari.4`;
+export function renderUserscriptHeader(upstreamVersion, edition = 'author') {
+  const isMod = edition === 'mod';
+  const version = isMod ? `${upstreamVersion}-mod.1` : `${upstreamVersion}-safari.5`;
+  const name = isMod
+    ? 'YTM-Immersion Mod (Simplified / Safari & Cross-Platform)'
+    : 'YTM-Immersion (Author Style / Safari & Cross-Platform)';
+  const description = isMod
+    ? `Simplified Mod edition of naikaku1/YTM_Immersion (v${upstreamVersion}) with streamlined 4-tab settings UI, adjustable background FPS (12–60), and upgraded 30 FPS dithered fluid background.`
+    : `Author-style edition of naikaku1/YTM_Immersion (v${upstreamVersion}) with full original settings UI, adjustable background FPS (12–60), and upgraded 30 FPS dithered fluid background.`;
   return `// ==UserScript==
-// @name         YTM-Immersion (Safari Port)
+// @name         ${name}
 // @namespace    https://github.com/naikaku1/YTM_Immersion
 // @version      ${version}
-// @description  Immersive YouTube Music experience with synced lyrics and Apple Music-style dynamic background. Unofficial Safari Userscript port of naikaku1/YTM_Immersion (v${upstreamVersion}).
-// @author       Naikaku (Unofficial Safari Userscript Port)
+// @description  ${description}
+// @author       Naikaku (Unofficial Safari & Cross-Platform Port)
 // @copyright    2025 Naikaku (MIT License)
 // @license      MIT
 // @homepageURL  https://github.com/naikaku1/YTM_Immersion

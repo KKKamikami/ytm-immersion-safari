@@ -9,18 +9,19 @@
 Unofficial **Userscript** and **native macOS / Windows standalone App** port of [naikaku1/YTM_Immersion](https://github.com/naikaku1/YTM_Immersion) (v3.0.7).  
 Enjoy YouTube Music's immersive UI, synced lyrics, and smooth **30 FPS dithered WebGL fluid background** on macOS Safari, Windows browsers, or native standalone desktop apps.
 
-### What's Improved for Cross-Platform Background Visuals
+### Two Editions + Adjustable Background FPS (Both Editions)
 
-- **30 FPS `requestAnimationFrame` WebGL Fluid Background** (upgraded from upstream 12 FPS `setTimeout`, eliminating Windows 15.6 ms timer jitter).
-- **4× Sharper Mesh Resolution + GLSL Dithering** (`RES_DIV = 3` + subtle screen-space dithering to eliminate 8-bit sRGB color banding on Windows monitors).
-- **Overscanned Blurred Artwork Texture** (fixes Chromium/Skia dark-edge vignette bleeding on the 64×64 artwork texture so Windows colors stay as vibrant as macOS).
-- **Smooth CSS Fallback** (disables 10 FPS stepped animation quantization when WebGL is unavailable).
+- **Simplified Mod Edition (`ytm-immersion-mod.user.js`, default in macOS & Windows Apps)**: Streamlines the settings panel from 8 tabs down to **4 clean, essential tabs** (*Appearance*, *Lyrics*, *Translate*, *Data*) while keeping 100% of the original glassmorphism style and SVG icons. Includes a **1-click switcher** at the bottom of the sidebar (`Mod Lite | Original`) to switch back to the full Author Style panel anytime.
+- **Author Style Edition (`ytm-immersion-safari.user.js`)**: Preserves the complete original 8-tab settings panel from upstream, plus the new FPS control and 1-click mode switcher.
+- **Adjustable Background Animation FPS (`12–60 FPS`, included in both editions)**: Fine-tune fluid background smoothness live via quick presets (**`12` / `24` / `30` / `60 FPS`**) or slider without reloading.
+- **Cross-Platform Fluid Background Engine**: `requestAnimationFrame` frame pacing (eliminates Windows 15.6 ms timer jitter), 4× sharper mesh (`RES_DIV = 3`), GLSL screen-space dithering (eliminates 8-bit banding on Windows monitors), overscanned 64×64 artwork blur (fixes Chromium/Skia dark edges), and smooth CSS fallback.
 
 ### Option 1: Browser Userscript (Safari / Chrome / Edge)
 
 1. Install a userscript manager (**Tampermonkey** or **[Userscripts](https://apps.apple.com/app/userscripts/id1463298887)** on Safari; **Tampermonkey** on Chrome/Edge).
-2. Open the one-click install link:  
-   👉 **[Install `ytm-immersion-safari.user.js` (Latest Release)](https://github.com/KKKamikami/ytm-immersion-safari/releases/latest/download/ytm-immersion-safari.user.js)**
+2. Choose your preferred edition (both include adjustable FPS & instant mode switching):
+   - 👉 **[Install Simplified Mod Edition (`ytm-immersion-mod.user.js`)](https://github.com/KKKamikami/ytm-immersion-safari/releases/latest/download/ytm-immersion-mod.user.js)** *(Recommended — streamlined 4-tab UI)*
+   - 👉 **[Install Author Style Edition (`ytm-immersion-safari.user.js`)](https://github.com/KKKamikami/ytm-immersion-safari/releases/latest/download/ytm-immersion-safari.user.js)** *(Full original 8-tab UI)*
    - *Safari note*: If Safari displays the raw script code directly, this is normal — simply close the tab, then refresh YouTube Music to confirm the script is active.
 3. Open [YouTube Music](https://music.youtube.com/) and press **`Option + Shift + I`** (`Alt + Shift + I` on Windows) or click the **IMMERSION** button.
 
@@ -89,18 +90,19 @@ npm test
 本專案為 [naikaku1/YTM_Immersion](https://github.com/naikaku1/YTM_Immersion)（v3.0.7）的非官方 **瀏覽器 Userscript** 與 **macOS／Windows 原生獨立視窗 App** 移植版。  
 全面升級跨平台動態背景渲染，讓 Windows 與 macOS 皆享有流暢的 **30 FPS 防色階斷層 WebGL 流動背景**。
 
-### 跨平台背景動畫畫質強化
+### 雙版本設定介面＋自訂背景動畫 FPS（作者版與魔改版皆具備）
 
-- **30 FPS `requestAnimationFrame` 流動背景**：將原版 12 FPS `setTimeout` 升級為原生 rAF 30 FPS，消除 Windows 15.6 ms 計時器抖動與卡頓。
-- **4 倍渲染解析度＋GLSL 抖色（Dithering）**：將畫布解析度從 `1/6` 提升至 `1/3` 並加入畫面抖色，徹底消除 Windows 8-bit 螢幕暗部色階斷層。
-- **修正 Chromium/Skia 封面邊緣發黑問題**：對 64×64 模糊封面紋理改採過掃描繪製，避免 Windows 瀏覽器背景混入黑邊而顯得灰暗混濁。
-- **移除備援模式 10 FPS 階梯卡頓**：即使在無 WebGL 的舊電腦上，CSS 備援背景仍保持順滑流暢。
+- **魔改簡化版（`ytm-immersion-mod.user.js`，macOS／Windows 獨立 App 預設採用）**：將原版 8 個設定分頁精簡為 **4 個核心分頁**（外觀與背景、歌詞與效果、翻譯與來源、資料管理），100% 沿用原版玻璃擬態設計與 SVG 圖標，只保留最實用的功能與調節項；側邊欄下方內建**一鍵切換開關（`魔改精簡 | 原作者版`）**，隨時可無痛切回完整介面。
+- **原作者風格版（`ytm-immersion-safari.user.js`）**：完整保留原作者 8 分頁設定介面，並同步內建全新 **FPS 調節**與一鍵切換開關。
+- **背景動畫幀率（FPS）自由調節（`12–60 FPS`，雙版本皆內建）**：內建 **`12 / 24 / 30 / 60 FPS`** 一鍵預設按鈕與細調滑桿，即時生效免重新整理並自動記憶。
+- **跨平台流動背景畫質強化**：原生 `requestAnimationFrame` 節拍（消除 Windows 15.6 ms 計時器抖動）、4 倍畫布解析度（`RES_DIV = 3`）＋ GLSL 抖色（消除 Windows 8-bit 色階斷層）、修正 Chromium/Skia 封面邊緣發黑問題，以及順滑的 CSS 備援模式。
 
 ### 方式一：瀏覽器腳本安裝（Safari／Chrome／Edge）
 
 1. 安裝腳本管理器（Safari 請從 Mac App Store 安裝 **Tampermonkey** 或 **[Userscripts](https://apps.apple.com/app/userscripts/id1463298887)**；Windows Chrome/Edge 請安裝 **Tampermonkey**）。
-2. 開啟下方一鍵安裝連結：  
-   👉 **[安裝 `ytm-immersion-safari.user.js`（最新版下載）](https://github.com/KKKamikami/ytm-immersion-safari/releases/latest/download/ytm-immersion-safari.user.js)**
+2. 選擇你想安裝的版本（兩個版本皆含 FPS 調節與介面一鍵切換）：
+   - 👉 **[安裝魔改簡化版（`ytm-immersion-mod.user.js`）](https://github.com/KKKamikami/ytm-immersion-safari/releases/latest/download/ytm-immersion-mod.user.js)** *（推薦 — 4 分頁精簡設定介面）*
+   - 👉 **[安裝原作者風格版（`ytm-immersion-safari.user.js`）](https://github.com/KKKamikami/ytm-immersion-safari/releases/latest/download/ytm-immersion-safari.user.js)** *（完整原版 8 分頁設定介面）*
    - **Safari 說明**：若 Safari 點開後直接顯示腳本程式碼文字，這是正常現象；直接關閉該分頁，並重新整理 YouTube Music 確認是否已啟用即可。
 3. 開啟 [YouTube Music](https://music.youtube.com/)，點擊 **IMMERSION** 按鈕或按快捷鍵 **`Option + Shift + I`**（Windows 為 `Alt + Shift + I`）即可切換沉浸模式。
 

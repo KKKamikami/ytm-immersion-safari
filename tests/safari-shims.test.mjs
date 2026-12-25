@@ -5,11 +5,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createYtmChromeShim } from '../src/safari/chrome-shim.js';
 import { createGmFetch } from '../src/safari/gm-fetch.js';
+import { clampFps } from '../src/safari/mod-settings.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DIST_FILE = path.join(ROOT_DIR, 'dist/ytm-immersion-safari.user.js');
+const DIST_MOD_FILE = path.join(ROOT_DIR, 'dist/ytm-immersion-mod.user.js');
 
 function createMemBackend() {
   const store = new Map();
@@ -165,7 +167,26 @@ test('built YTM-Immersion Safari userscript bundle is complete and MIT compliant
     'Missing inlined ArtistChange.png data URI',
   );
   assert.ok(content.includes('const RES_DIV = 3;'), 'Expected upgraded FluidBg RES_DIV = 3');
-  assert.ok(content.includes('const FPS = 30;'), 'Expected upgraded FluidBg FPS = 30');
+  assert.ok(content.includes('let targetFps = 30;'), 'Expected adjustable FluidBg targetFps');
+  assert.ok(content.includes('globalThis.__ytmiFluidBg = FluidBg;'), 'Expected global FluidBg hook');
   assert.ok(content.includes('float dither ='), 'Expected GLSL dithering in FluidBg shader');
   assert.ok(content.includes('ctx.drawImage(img, -8, -8, 80, 80);'), 'Expected Skia overscan blur fix');
+  assert.ok(content.includes('"defaultUiMode":"author"'), 'Author build should default to author UI mode');
+});
+
+test('built YTM-Immersion Simplified Mod bundle and FPS clamping are valid', () => {
+  assert.equal(clampFps(5), 12);
+  assert.equal(clampFps(30), 30);
+  assert.equal(clampFps(120), 60);
+  assert.equal(clampFps('invalid', 30), 30);
+
+  assert.ok(fs.existsSync(DIST_MOD_FILE), `Expected built mod userscript at ${DIST_MOD_FILE}`);
+  const modContent = fs.readFileSync(DIST_MOD_FILE, 'utf8');
+  assert.ok(modContent.length > 200_000, 'Built mod userscript appears unexpectedly small');
+  assert.ok(modContent.includes('YTM-Immersion Mod'), 'Missing Mod @name header');
+  assert.ok(modContent.includes('"defaultUiMode":"mod"'), 'Mod build should default to mod UI mode');
+  assert.ok(modContent.includes('ytm_fluid_bg_fps'), 'Missing FPS storage persistence key');
+  assert.ok(modContent.includes('ytm_settings_ui_mode'), 'Missing UI mode persistence key');
+  assert.ok(modContent.includes('@license      MIT'));
+  assert.ok(modContent.includes('Copyright (c) 2025 Naikaku'));
 });

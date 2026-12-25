@@ -3,7 +3,10 @@ set -euo pipefail
 
 APP_SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$APP_SRC_DIR/.." && pwd)"
-USERSCRIPT_SRC="$PROJECT_DIR/dist/ytm-immersion-safari.user.js"
+USERSCRIPT_SRC="$PROJECT_DIR/dist/ytm-immersion-mod.user.js"
+if [[ ! -f "$USERSCRIPT_SRC" ]]; then
+  USERSCRIPT_SRC="$PROJECT_DIR/dist/ytm-immersion-safari.user.js"
+fi
 BUILD_DIR="$APP_SRC_DIR/build"
 APP_NAME="YTM Immersion.app"
 APP_BUNDLE="$BUILD_DIR/$APP_NAME"

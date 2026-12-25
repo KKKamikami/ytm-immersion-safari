@@ -8,7 +8,7 @@
   "scripts": {
     "sync-upstream": "test -d upstream/.git && git -C upstream pull --ff-only || git clone --depth 1 https://github.com/naikaku1/YTM_Immersion.git upstream",
     "build": "node scripts/build-userscript.mjs",
-    "verify:syntax": "node --check dist/ytm-immersion-safari.user.js",
+    "verify:syntax": "node --check dist/ytm-immersion-safari.user.js && node --check dist/ytm-immersion-mod.user.js",
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "node tests/e2e-ytm.mjs"
   },

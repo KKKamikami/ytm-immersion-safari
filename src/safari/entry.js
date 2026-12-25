@@ -7,6 +7,7 @@ import {
   registerShortcutsAndMenu,
 } from './safari-compat.js';
 import { mountInlineExtraProviders } from './extra-providers-inline.js';
+import { installSettingsEnhancements } from './mod-settings.js';
 import {
   META,
   STYLE_CSS,
@@ -45,6 +46,11 @@ import {
   const startPageAndContent = () => {
     injectMainWorldScript(PAGE_BRIDGES_CODE, runPageBridges);
     runContentScripts();
+    globalThis.__ytmiSettingsEnhancements = installSettingsEnhancements({
+      chromeShim,
+      defaultUiMode: META.defaultUiMode || 'author',
+      defaultFps: 30,
+    });
     registerShortcutsAndMenu(chromeShim);
   };
 

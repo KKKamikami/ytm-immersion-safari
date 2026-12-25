@@ -11,7 +11,8 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const UPSTREAM_DIR = path.join(ROOT_DIR, 'upstream');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
-const OUTPUT_FILE = path.join(DIST_DIR, 'ytm-immersion-safari.user.js');
+const OUTPUT_FILE_AUTHOR = path.join(DIST_DIR, 'ytm-immersion-safari.user.js');
+const OUTPUT_FILE_MOD = path.join(DIST_DIR, 'ytm-immersion-mod.user.js');
 
 const CDN_ASSET_BASE = 'https://cdn.jsdelivr.net/gh/naikaku1/YTM_Immersion@main/';
 
@@ -143,9 +144,9 @@ function patchFluidBgForSmoothCrossPlatform(src) {
     out = out.replace(target, replacement);
   };
 
-  // Higher mesh resolution (1/3 instead of 1/6) + smoother 30 FPS frame pacing
+  // Higher mesh resolution (1/3 instead of 1/6) + adjustable 12–60 FPS (default 30 FPS)
   mustReplace('const RES_DIV = 6;', 'const RES_DIV = 3;', 'RES_DIV');
-  mustReplace('const FPS = 12;', 'const FPS = 30;', 'FPS');
+  mustReplace('const FPS = 12;', 'let targetFps = 30;', 'FPS');
 
   // Avoid Windows hybrid-GPU/software fallback caused by low-power WebGL hint
   mustReplace(
@@ -190,7 +191,7 @@ function patchFluidBgForSmoothCrossPlatform(src) {
     `  const draw = (now) => {
     rafId = 0;
     if (!wanted || !gl) return;
-    if (lastDraw && (now - lastDraw) < (1000 / FPS - 1.5)) {
+    if (lastDraw && (now - lastDraw) < (1000 / targetFps - 1.5)) {
       rafId = requestAnimationFrame(draw);
       return;
     }
@@ -201,6 +202,31 @@ function patchFluidBgForSmoothCrossPlatform(src) {
     if (wanted) rafId = requestAnimationFrame(draw);
   };`,
     'raf-pacing',
+  );
+
+  // Expose runtime setFps/getFps API on FluidBg and globalThis.__ytmiFluidBg
+  mustReplace(
+    `    isRunning: () => !!(rafId || waitTimer),
+    redraw,
+    TEX,
+  };
+})();`,
+    `    isRunning: () => !!(rafId || waitTimer),
+    setFps: (nextFps) => {
+      const n = Math.round(Number(nextFps));
+      if (!Number.isFinite(n)) return targetFps;
+      targetFps = Math.max(12, Math.min(60, n));
+      lastDraw = 0;
+      if (!wanted && shown) redraw();
+      return targetFps;
+    },
+    getFps: () => targetFps,
+    redraw,
+    TEX,
+  };
+})();
+globalThis.__ytmiFluidBg = FluidBg;`,
+    'fps-api',
   );
 
   return out;
@@ -272,27 +298,26 @@ function buildContentScriptsCode(manifest) {
   return wrapped.code;
 }
 
-async function build() {
-  const manifestPath = path.join(UPSTREAM_DIR, 'manifest.json');
-  if (!fs.existsSync(manifestPath)) {
-    throw new Error(`Upstream manifest not found at ${manifestPath}`);
-  }
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  const upstreamVersion = manifest.version;
-  const fullVersion = `${upstreamVersion}-safari.4`;
-
-  console.log(`[build] Building YTM-Immersion Safari Userscript (upstream v${upstreamVersion})...`);
-
-  const styleCss = buildStyleCss();
-  const inlinedAssets = buildInlinedAssets();
-  const [backgroundCode, pageBridgesCode, contentScriptsCode] = await Promise.all([
-    bundleBackground(),
-    Promise.resolve(buildPageBridgesCode(manifest)),
-    Promise.resolve(buildContentScriptsCode(manifest)),
-  ]);
+async function bundleEdition({
+  edition,
+  outputPath,
+  upstreamVersion,
+  styleCss,
+  inlinedAssets,
+  pageBridgesCode,
+  backgroundCode,
+  contentScriptsCode,
+}) {
+  const isMod = edition === 'mod';
+  const fullVersion = isMod ? `${upstreamVersion}-mod.1` : `${upstreamVersion}-safari.5`;
 
   const virtualModule = `
-export const META = ${JSON.stringify({ version: fullVersion, upstreamVersion })};
+export const META = ${JSON.stringify({
+    version: fullVersion,
+    upstreamVersion,
+    edition,
+    defaultUiMode: isMod ? 'mod' : 'author',
+  })};
 export const STYLE_CSS = ${JSON.stringify(styleCss)};
 export const INLINED_ASSETS = ${JSON.stringify(inlinedAssets)};
 export const PAGE_BRIDGES_CODE = ${JSON.stringify(pageBridgesCode)};
@@ -333,18 +358,57 @@ ${contentScriptsCode}
   try {
     const { output } = await finalBundle.generate({
       format: 'iife',
-      banner: renderUserscriptHeader(upstreamVersion),
+      banner: renderUserscriptHeader(upstreamVersion, edition),
       sourcemap: false,
     });
 
     fs.mkdirSync(DIST_DIR, { recursive: true });
-    fs.writeFileSync(OUTPUT_FILE, output[0].code, 'utf8');
+    fs.writeFileSync(outputPath, output[0].code, 'utf8');
 
     const sizeKB = (Buffer.byteLength(output[0].code, 'utf8') / 1024).toFixed(1);
-    console.log(`[build] Done -> ${OUTPUT_FILE} (${sizeKB} KB)`);
+    console.log(`[build] Done (${edition}) -> ${outputPath} (${sizeKB} KB)`);
   } finally {
     await finalBundle.close();
   }
+}
+
+async function build() {
+  const manifestPath = path.join(UPSTREAM_DIR, 'manifest.json');
+  if (!fs.existsSync(manifestPath)) {
+    throw new Error(`Upstream manifest not found at ${manifestPath}`);
+  }
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const upstreamVersion = manifest.version;
+
+  console.log(`[build] Building YTM-Immersion Author + Simplified Mod Userscripts (upstream v${upstreamVersion})...`);
+
+  const styleCss = buildStyleCss();
+  const inlinedAssets = buildInlinedAssets();
+  const [backgroundCode, pageBridgesCode, contentScriptsCode] = await Promise.all([
+    bundleBackground(),
+    Promise.resolve(buildPageBridgesCode(manifest)),
+    Promise.resolve(buildContentScriptsCode(manifest)),
+  ]);
+
+  const shared = {
+    upstreamVersion,
+    styleCss,
+    inlinedAssets,
+    pageBridgesCode,
+    backgroundCode,
+    contentScriptsCode,
+  };
+
+  await bundleEdition({
+    ...shared,
+    edition: 'author',
+    outputPath: OUTPUT_FILE_AUTHOR,
+  });
+  await bundleEdition({
+    ...shared,
+    edition: 'mod',
+    outputPath: OUTPUT_FILE_MOD,
+  });
 }
 
 build().catch((err) => {

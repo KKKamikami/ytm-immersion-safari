@@ -7,12 +7,12 @@ $ErrorActionPreference = "Stop"
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ProjectRoot = Split-Path -Parent $ScriptDir
-$UserscriptPath = Join-Path $ProjectRoot "dist\ytm-immersion-safari.user.js"
+$UserscriptPath = Join-Path $ProjectRoot "dist\ytm-immersion-mod.user.js"
 $CsprojPath = Join-Path $ScriptDir "YTMImmersion.csproj"
 $OutDir = Join-Path $ScriptDir "dist\YTM-Immersion-Windows-x64"
 
 if (-not (Test-Path $UserscriptPath)) {
-    throw "dist\ytm-immersion-safari.user.js not found. Run 'npm install && npm run sync-upstream && npm run build' first."
+    throw "dist\ytm-immersion-mod.user.js not found. Run 'npm install && npm run sync-upstream && npm run build' first."
 }
 
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
