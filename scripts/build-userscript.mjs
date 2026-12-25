@@ -288,9 +288,15 @@ function buildContentScriptsCode(manifest) {
 ` +
           src.slice(idx + marker.length);
 
-        // Fix Chromium/Skia blur(4px) transparent-edge darkening on 64x64 artwork texture
+        // Feed crisp unblurred 64x64 artwork to WebGL FluidBg (matching macOS WebKit where
+        // CanvasRenderingContext2D.filter is ignored, preventing Chromium/Skia blur(4px) from
+        // turning the 64x64 texture into a flat muddy grey soup on Windows)
         const blurTarget = `        ctx.filter = 'blur(4px)';
-        ctx.drawImage(img, 0, 0, 64, 64);`;
+        ctx.drawImage(img, 0, 0, 64, 64);
+        const blurredDataUrl = canvas.toDataURL();
+        ui.bg.style.backgroundImage = \`url(\${blurredDataUrl})\`;
+        // Apple Music 風の背景(fluid-bg.js)にも同じぼかしたジャケットを渡す
+        if (typeof FluidBg !== 'undefined') FluidBg.setArtwork(canvas);`;
         if (!src.includes(blurTarget)) {
           throw new Error('Failed to locate 64x64 artwork blur block in lyrics-ui.js');
         }
@@ -298,8 +304,19 @@ function buildContentScriptsCode(manifest) {
           blurTarget,
           `        ctx.filter = 'none';
         ctx.drawImage(img, 0, 0, 64, 64);
-        ctx.filter = 'blur(4px)';
-        ctx.drawImage(img, -8, -8, 80, 80);`,
+        if (typeof FluidBg !== 'undefined') FluidBg.setArtwork(canvas);
+        const cssCanvas = document.createElement('canvas');
+        cssCanvas.width = 64;
+        cssCanvas.height = 64;
+        const cssCtx = cssCanvas.getContext('2d');
+        if (cssCtx) {
+          cssCtx.filter = 'none';
+          cssCtx.drawImage(img, 0, 0, 64, 64);
+          cssCtx.filter = 'blur(2px)';
+          cssCtx.drawImage(img, -4, -4, 72, 72);
+        }
+        const blurredDataUrl = (cssCtx ? cssCanvas : canvas).toDataURL();
+        ui.bg.style.backgroundImage = \`url(\${blurredDataUrl})\`;`,
         );
 
         // Keep CSS fallback background smooth instead of stepping at 10 FPS (100ms steps)
@@ -333,7 +350,7 @@ async function bundleEdition({
   contentScriptsCode,
 }) {
   const isMod = edition === 'mod';
-  const fullVersion = isMod ? `${upstreamVersion}-mod.3` : `${upstreamVersion}-safari.8`;
+  const fullVersion = isMod ? `${upstreamVersion}-mod.4` : `${upstreamVersion}-safari.9`;
 
   const virtualModule = `
 export const META = ${JSON.stringify({

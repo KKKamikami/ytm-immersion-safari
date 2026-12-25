@@ -170,7 +170,7 @@ test('built YTM-Immersion Safari userscript bundle is complete and MIT compliant
   assert.ok(content.includes('let targetFps = 30;'), 'Expected adjustable FluidBg targetFps');
   assert.ok(content.includes('globalThis.__ytmiFluidBg = FluidBg;'), 'Expected global FluidBg hook');
   assert.ok(content.includes('float dither ='), 'Expected GLSL dithering in FluidBg shader');
-  assert.ok(content.includes('ctx.drawImage(img, -8, -8, 80, 80);'), 'Expected Skia overscan blur fix');
+  assert.ok(content.includes('cssCtx.drawImage(img, -4, -4, 72, 72);'), 'Expected macOS-matched crisp FluidBg artwork fix');
   assert.ok(content.includes('"edition":"author"'), 'Author build should be standalone author edition');
   assert.ok(!content.includes('ytm_settings_ui_mode'), 'Editions should be cleanly separated without internal switcher');
 });

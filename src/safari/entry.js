@@ -27,6 +27,10 @@ import {
     version: META.version,
     inlinedAssets: INLINED_ASSETS,
   });
+  const nativeWebView = globalThis.chrome?.webview;
+  if (nativeWebView) {
+    chromeShim.webview = nativeWebView;
+  }
   globalThis.chrome = chromeShim;
   globalThis.__ytmiMountInlineExtraProviders = mountInlineExtraProviders;
   globalThis.__ytmiTrustedHTML = createTrustedHtml;

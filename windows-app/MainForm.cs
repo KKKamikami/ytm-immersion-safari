@@ -494,10 +494,10 @@ internal sealed class MainForm : Form
         try
         {
             string userDataDir = Path.Combine(_appDataDir, "WebView2Data");
-            // Enable GPU rasterization & smooth WebGL fluid background rendering on Windows
+            // Enable clean Windows D3D11 GPU rasterization for smooth WebGL fluid background
             var options = new CoreWebView2EnvironmentOptions(
                 additionalBrowserArguments:
-                    "--enable-gpu-rasterization --enable-zero-copy --ignore-gpu-blocklist --autoplay-policy=no-user-gesture-required"
+                    "--enable-gpu-rasterization --ignore-gpu-blocklist --autoplay-policy=no-user-gesture-required"
             );
             _webViewEnv = await CoreWebView2Environment.CreateAsync(null, userDataDir, options);
             await _webView.EnsureCoreWebView2Async(_webViewEnv);
@@ -570,6 +570,7 @@ internal sealed class MainForm : Form
               if (window.__YTMI_NATIVE_BRIDGE_INSTALLED__) return;
               window.__YTMI_NATIVE_BRIDGE_INSTALLED__ = true;
 
+              const nativeWebView = window.chrome && window.chrome.webview;
               const MIRROR_PREFIX = '__ytmi_native_gm__:';
               const initialData = {{initialJson}};
               const cache = new Map(Object.entries(initialData || {}));
@@ -596,7 +597,7 @@ internal sealed class MainForm : Form
                 cache.set(key, value);
                 try { localStorage.setItem(MIRROR_PREFIX + key, JSON.stringify(value)); } catch {}
                 try {
-                  window.chrome.webview.postMessage({ type: 'ytmiStorage', op: 'set', key, value });
+                  nativeWebView?.postMessage({ type: 'ytmiStorage', op: 'set', key, value });
                 } catch {}
               };
 
@@ -604,7 +605,7 @@ internal sealed class MainForm : Form
                 cache.delete(key);
                 try { localStorage.setItem(MIRROR_PREFIX + key, '__DELETED__'); } catch {}
                 try {
-                  window.chrome.webview.postMessage({ type: 'ytmiStorage', op: 'delete', key });
+                  nativeWebView?.postMessage({ type: 'ytmiStorage', op: 'delete', key });
                 } catch {}
               };
 
@@ -635,7 +636,7 @@ internal sealed class MainForm : Form
               const pendingXhr = new Map();
               let nextXhrId = 1;
 
-              window.chrome.webview.addEventListener('message', (event) => {
+              nativeWebView?.addEventListener('message', (event) => {
                 const msg = event.data;
                 if (!msg || msg.type !== 'ytmiXhrResponse') return;
                 const entry = pendingXhr.get(msg.id);
@@ -679,7 +680,7 @@ internal sealed class MainForm : Form
                 });
 
                 try {
-                  window.chrome.webview.postMessage(payload);
+                  nativeWebView?.postMessage(payload);
                 } catch (err) {
                   pendingXhr.delete(id);
                   opts.onerror?.({ error: String(err?.message || err) });

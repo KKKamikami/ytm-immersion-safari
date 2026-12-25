@@ -1,6 +1,6 @@
 export function renderUserscriptHeader(upstreamVersion, edition = 'author') {
   const isMod = edition === 'mod';
-  const version = isMod ? `${upstreamVersion}-mod.3` : `${upstreamVersion}-safari.8`;
+  const version = isMod ? `${upstreamVersion}-mod.4` : `${upstreamVersion}-safari.9`;
   const name = isMod
     ? 'YTM-Immersion Mod (Simplified / Safari & Cross-Platform)'
     : 'YTM-Immersion (Author Style / Safari & Cross-Platform)';
