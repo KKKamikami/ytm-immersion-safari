@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>YTMImmersion</AssemblyName>
+    <RootNamespace>YTMImmersion</RootNamespace>
+    <Version>3.0.7</Version>
+    <Product>YTM Immersion</Product>
+    <Description>Unofficial native Windows WebView2 wrapper for YTM-Immersion (MIT License)</Description>
+    <!-- Optional user-supplied icon (not bundled in this public repository) -->
+    <ApplicationIcon Condition="Exists('Resources\AppIcon.ico')">Resources\AppIcon.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\dist\ytm-immersion-safari.user.js" Link="ytm-immersion-safari.user.js">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

@@ -4,5 +4,9 @@ tmp-e2e/
 macos-app/build/
 macos-app/dist/
 macos-app/Resources/AppIcon.icns
+windows-app/bin/
+windows-app/obj/
+windows-app/dist/
+windows-app/Resources/AppIcon.ico
 .DS_Store
 *.log

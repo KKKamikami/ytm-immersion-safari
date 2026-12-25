@@ -1,5 +1,5 @@
 export function renderUserscriptHeader(upstreamVersion) {
-  const version = `${upstreamVersion}-safari.1`;
+  const version = `${upstreamVersion}-safari.4`;
   return `// ==UserScript==
 // @name         YTM-Immersion (Safari Port)
 // @namespace    https://github.com/naikaku1/YTM_Immersion

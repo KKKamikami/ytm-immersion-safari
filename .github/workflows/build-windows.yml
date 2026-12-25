@@ -1,0 +1,38 @@
+name: Build Windows Standalone App
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'windows-app/**'
+      - 'dist/ytm-immersion-safari.user.js'
+      - '.github/workflows/build-windows.yml'
+
+jobs:
+  build-win-x64:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build Windows x64 portable app (self-contained, icon-free)
+        shell: pwsh
+        run: |
+          ./windows-app/build-app.ps1 -Zip
+          Test-Path "./windows-app/dist/YTM-Immersion-Windows-x64/YTMImmersion.exe"
+          Test-Path "./windows-app/dist/YTM-Immersion-Windows-x64/ytm-immersion-safari.user.js"
+          Test-Path "./windows-app/dist/YTM-Immersion-Windows-x64.zip"
+          Get-ChildItem "./windows-app/dist/YTM-Immersion-Windows-x64"
+
+      - name: Upload Windows portable ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: YTM-Immersion-Windows-x64
+          path: windows-app/dist/YTM-Immersion-Windows-x64.zip
+          if-no-files-found: error

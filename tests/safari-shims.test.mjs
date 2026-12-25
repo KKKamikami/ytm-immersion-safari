@@ -164,4 +164,8 @@ test('built YTM-Immersion Safari userscript bundle is complete and MIT compliant
     content.includes('data:image/png;base64,'),
     'Missing inlined ArtistChange.png data URI',
   );
+  assert.ok(content.includes('const RES_DIV = 3;'), 'Expected upgraded FluidBg RES_DIV = 3');
+  assert.ok(content.includes('const FPS = 30;'), 'Expected upgraded FluidBg FPS = 30');
+  assert.ok(content.includes('float dither ='), 'Expected GLSL dithering in FluidBg shader');
+  assert.ok(content.includes('ctx.drawImage(img, -8, -8, 80, 80);'), 'Expected Skia overscan blur fix');
 });

@@ -260,7 +260,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
   private var webView: WKWebView!
   private var popupControllers: [PopupWindowController] = []
   private var alwaysOnTopMenuItem: NSMenuItem?
+  private var fullScreenMenuItem: NSMenuItem?
   private var isAlwaysOnTop: Bool = UserDefaults.standard.bool(forKey: kAlwaysOnTopKey)
+  private var isInFullScreen = false
   private var isWindowReadyForFrameSaving = false
   private var frameFileURL: URL {
     let fm = FileManager.default
@@ -317,6 +319,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
   func windowWillClose(_ notification: Notification) {
     saveWindowFrame()
+  }
+
+  func windowWillEnterFullScreen(_ notification: Notification) {
+    saveWindowFrame()
+    isInFullScreen = true
+    window?.level = .normal
+  }
+
+  func windowDidEnterFullScreen(_ notification: Notification) {
+    fullScreenMenuItem?.title = "Exit Full Screen"
+  }
+
+  func windowWillExitFullScreen(_ notification: Notification) {
+    isInFullScreen = false
+  }
+
+  func windowDidExitFullScreen(_ notification: Notification) {
+    isInFullScreen = false
+    window?.level = isAlwaysOnTop ? .floating : .normal
+    fullScreenMenuItem?.title = "Enter Full Screen"
   }
 
   private func saveWindowFrame(toFile fileOverride: URL? = nil, force: Bool = false) {
@@ -581,6 +603,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     config.allowsAirPlayForMediaPlayback = true
     config.preferences.setValue(true, forKey: "developerExtrasEnabled")
     config.preferences.setValue(true, forKey: "fullScreenEnabled")
+    config.preferences.isElementFullscreenEnabled = true
 
     let testFrameURL = selfTestFrameKey.map { URL(fileURLWithPath: $0) }
     let restoredInitialFrame: NSRect? = {
@@ -608,6 +631,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     )
     window.title = "YTM Immersion"
     window.isReleasedWhenClosed = false
+    window.collectionBehavior = [.fullScreenPrimary]
     window.minSize = NSSize(width: 420, height: 320)
     window.level = isAlwaysOnTop ? .floating : .normal
     window.titleVisibility = .hidden
@@ -682,8 +706,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
     viewMenu.addItem(withTitle: "Forward", action: #selector(goForward), keyEquivalent: "]")
     viewMenu.addItem(withTitle: "Open YouTube Music Home", action: #selector(goHome), keyEquivalent: "H")
     viewMenu.addItem(.separator())
-    let fsItem = NSMenuItem(title: "Enter Full Screen", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
+    let fsItem = NSMenuItem(title: "Enter Full Screen", action: #selector(toggleFullScreenMode), keyEquivalent: "f")
     fsItem.keyEquivalentModifierMask = [.control, .command]
+    self.fullScreenMenuItem = fsItem
     viewMenu.addItem(fsItem)
     viewMenuItem.submenu = viewMenu
     mainMenu.addItem(viewMenuItem)
@@ -711,7 +736,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
   private func applyAlwaysOnTop(_ enabled: Bool, persist: Bool = true) {
     isAlwaysOnTop = enabled
     let level: NSWindow.Level = enabled ? .floating : .normal
-    window?.level = level
+    if !isInFullScreen {
+      window?.level = level
+    }
     for popup in popupControllers {
       popup.window.level = level
     }
@@ -723,6 +750,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
 
   @objc private func toggleAlwaysOnTop() {
     applyAlwaysOnTop(!isAlwaysOnTop)
+  }
+
+  @objc private func toggleFullScreenMode() {
+    guard let win = window else { return }
+    if !win.styleMask.contains(.fullScreen) {
+      saveWindowFrame()
+      if win.level != .normal {
+        win.level = .normal
+      }
+    }
+    win.toggleFullScreen(nil)
   }
 
   @objc private func reloadPage() { webView.reload() }
@@ -814,6 +852,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
       let normalOk = window.level == .normal && alwaysOnTopMenuItem?.state == .off
       applyAlwaysOnTop(prevOnTop, persist: false)
       resultObj["alwaysOnTopTogglePassed"] = floatingOk && normalOk
+      resultObj["fullScreenSupported"] =
+        window.collectionBehavior.contains(.fullScreenPrimary) &&
+        (window.standardWindowButton(.zoomButton)?.isEnabled ?? false) &&
+        webView.configuration.preferences.isElementFullscreenEnabled
 
       // Regression test: simulate red close button + Dock icon reopen (must not crash!)
       window.close()

@@ -133,6 +133,79 @@ function wrapTrustedHtmlAssignments(code) {
   return { code: out, count: replacements.length };
 }
 
+function patchFluidBgForSmoothCrossPlatform(src) {
+  let out = src;
+
+  const mustReplace = (target, replacement, label) => {
+    if (!out.includes(target)) {
+      throw new Error(`Failed to patch fluid-bg.js (${label})`);
+    }
+    out = out.replace(target, replacement);
+  };
+
+  // Higher mesh resolution (1/3 instead of 1/6) + smoother 30 FPS frame pacing
+  mustReplace('const RES_DIV = 6;', 'const RES_DIV = 3;', 'RES_DIV');
+  mustReplace('const FPS = 12;', 'const FPS = 30;', 'FPS');
+
+  // Avoid Windows hybrid-GPU/software fallback caused by low-power WebGL hint
+  mustReplace(
+    "powerPreference: 'low-power'",
+    "powerPreference: 'default'",
+    'powerPreference',
+  );
+
+  // Add screen-space dithering in fragment shader to eliminate 8-bit sRGB color banding on Windows
+  mustReplace(
+    `  c = mix(vec3(l), c, 1.6);
+  gl_FragColor = vec4(clamp(c, 0.0, 1.0) * uBright, 1.0);`,
+    `  c = mix(vec3(l), c, 1.65);
+  vec3 outColor = clamp(c, 0.0, 1.0) * uBright;
+  float dither = (fract(sin(dot(gl_FragCoord.xy + fract(uTime), vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+  gl_FragColor = vec4(clamp(outColor + dither, 0.0, 1.0), 1.0);`,
+    'shader-dithering',
+  );
+
+  // Replace Windows 15.6ms-jittery setTimeout pacing with pure rAF frame pacing
+  mustReplace(
+    `  const draw = (now) => {
+    rafId = 0;
+    if (!wanted || !gl) return;
+    const early = 1000 / FPS - 2 - (now - lastDraw);
+    if (early > 0) {
+      // まだ早い(タイマーが少し早く来た時)。次のフレームでもう一度見る
+      rafId = requestAnimationFrame(draw);
+      return;
+    }
+    lastDraw = now;
+    // タブが裏に回っていた等で間が空いても、一度に大きく進めない
+    if (lastTick) clock += Math.min(now - lastTick, 200) / 1000;
+    lastTick = now;
+    drawOnce(now);
+    // 次の 1 枚の 1 フレーム前までタイマーで待ってから rAF を頼む
+    waitTimer = setTimeout(() => {
+      waitTimer = 0;
+      if (wanted && !rafId) rafId = requestAnimationFrame(draw);
+    }, Math.max(0, 1000 / FPS - 20));
+  };`,
+    `  const draw = (now) => {
+    rafId = 0;
+    if (!wanted || !gl) return;
+    if (lastDraw && (now - lastDraw) < (1000 / FPS - 1.5)) {
+      rafId = requestAnimationFrame(draw);
+      return;
+    }
+    lastDraw = now;
+    if (lastTick) clock += Math.min(now - lastTick, 200) / 1000;
+    lastTick = now;
+    drawOnce(now);
+    if (wanted) rafId = requestAnimationFrame(draw);
+  };`,
+    'raf-pacing',
+  );
+
+  return out;
+}
+
 function buildContentScriptsCode(manifest) {
   const isolatedGroup = manifest.content_scripts.find((cs) => !cs.world);
   if (!isolatedGroup) {
@@ -142,6 +215,11 @@ function buildContentScriptsCode(manifest) {
   const combined = isolatedGroup.js
     .map((relPath) => {
       let src = fs.readFileSync(path.join(UPSTREAM_DIR, relPath), 'utf8');
+
+      // Upgrade WebGL FluidBg smoothness & eliminate Windows 8-bit banding/timer jitter
+      if (relPath === 'src/js/module/fluid-bg.js') {
+        src = patchFluidBgForSmoothCrossPlatform(src);
+      }
 
       // Replace options.html iframe embedding with our native Safari inline provider toggles
       if (relPath === 'src/js/module/lyrics-ui.js') {
@@ -159,6 +237,30 @@ function buildContentScriptsCode(manifest) {
   }
 ` +
           src.slice(idx + marker.length);
+
+        // Fix Chromium/Skia blur(4px) transparent-edge darkening on 64x64 artwork texture
+        const blurTarget = `        ctx.filter = 'blur(4px)';
+        ctx.drawImage(img, 0, 0, 64, 64);`;
+        if (!src.includes(blurTarget)) {
+          throw new Error('Failed to locate 64x64 artwork blur block in lyrics-ui.js');
+        }
+        src = src.replace(
+          blurTarget,
+          `        ctx.filter = 'none';
+        ctx.drawImage(img, 0, 0, 64, 64);
+        ctx.filter = 'blur(4px)';
+        ctx.drawImage(img, -8, -8, 80, 80);`,
+        );
+
+        // Keep CSS fallback background smooth instead of stepping at 10 FPS (100ms steps)
+        const quantTarget = 'const quantizeBackgroundAnimations = () => {';
+        if (!src.includes(quantTarget)) {
+          throw new Error('Failed to locate quantizeBackgroundAnimations in lyrics-ui.js');
+        }
+        src = src.replace(
+          quantTarget,
+          'const quantizeBackgroundAnimations = () => {\n  return; // Smooth compositor animation instead of 10 FPS stepping',
+        );
       }
 
       return `// --- ${relPath} ---\n${src}`;
@@ -177,7 +279,7 @@ async function build() {
   }
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   const upstreamVersion = manifest.version;
-  const fullVersion = `${upstreamVersion}-safari.1`;
+  const fullVersion = `${upstreamVersion}-safari.4`;
 
   console.log(`[build] Building YTM-Immersion Safari Userscript (upstream v${upstreamVersion})...`);
 
